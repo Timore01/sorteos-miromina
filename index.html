@@ -161,10 +161,8 @@ $('mout').onclick=async()=>{
  if(saved){if(Date.now()-sure>5000){sure=Date.now();return say('Esto borra la conexión para todas las personas. Pulsa otra vez para confirmar.')}
   try{await fs.collection('conexion').doc('meta').delete()}catch{return say('No se pudo borrar la conexión guardada.',true)}}
  out();say('')};
-/* No se guarda nada si cualquiera puede crearse una cuenta. La contraseña corta hace que esta consulta nunca cree una. */
-async function closed(){try{const j=await(await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+ACCESO.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'prueba@example.com',password:'123'})})).json();return/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(j.error?.message||'')}catch{return false}}
+/* La lectura está protegida por firestore.rules, que dependen de que el registro libre esté cerrado en Firebase. */
 async function keepMeta(){
- if(!await closed())return' No guardé la conexión: primero hay que cerrar el registro libre en Firebase.';
  try{await fs.collection('conexion').doc('meta').set({json:JSON.stringify(accs),creado:new Date().toISOString()})}catch{return' No pude guardar la conexión: revisa que Firestore esté creado y con sus reglas publicadas.'}
  saved=true;let end;try{end=(await meta('debug_token',{input_token:accs[0].tk,access_token:accs[0].tk})).data?.expires_at}catch{}
  return end>0?' Conexión guardada, pero vence el '+new Date(end*1000).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})+'. Para que dure más, usa un token ampliado.':' Conexión guardada para la próxima vez.'}
@@ -253,7 +251,7 @@ $('go').onclick=async()=>{
  const when=now.toLocaleString('es',{dateStyle:'long',timeStyle:'short'}),nm=a=>a.map(i=>pub(i.n)+' ('+NET[i.s]+')').join(', ');
  $('acta').textContent=(wasDemo?'Sorteo de prueba con nombres de ejemplo. ':'')+when+'. '+p.length+' oportunidades, '+ppl+' personas. Reglas: '+rules+'.'+(pubs?' Publicación: '+pubs+'.':'');
  last='Resultado del sorteo\nGana: '+nm(w.slice(0,nw))+(ns?'\nSuplentes: '+nm(w.slice(nw)):'')+'\n'+$('acta').textContent;$('res').hidden=false;
- if(!wasDemo){const tx=when+': '+nm(w.slice(0,nw))+(ns?'. Suplentes: '+nm(w.slice(nw)):'')+' ('+ppl+' personas)'+(pubs?'. Publicación: '+pubs:'');st.hist=[tx,...st.hist].slice(0,30);if(fs){const db=fs;closed().then(c=>{if(!c)throw 0;return db.collection('sorteos').add({texto:tx,detalle:last,creado:now.toISOString(),por:$('mail').textContent})}).then(()=>{if(fs==db)past.unshift(tx)},()=>{$('acta').textContent+=' No se pudo guardar en Firebase; quedó en este navegador.'})}}draw()};
+ if(!wasDemo){const tx=when+': '+nm(w.slice(0,nw))+(ns?'. Suplentes: '+nm(w.slice(nw)):'')+' ('+ppl+' personas)'+(pubs?'. Publicación: '+pubs:'');st.hist=[tx,...st.hist].slice(0,30);if(fs){const db=fs;db.collection('sorteos').add({texto:tx,detalle:last,creado:now.toISOString(),por:$('mail').textContent}).then(()=>{if(fs==db)past.unshift(tx)},()=>{$('acta').textContent+=' No se pudo guardar en Firebase; quedó en este navegador.'})}}draw()};
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText(last);e.target.textContent='Copiado'}catch{e.target.textContent='No se pudo copiar'}setTimeout(()=>$('copy').textContent='Copiar resultado',1800)};
 
 const tab=t=>{st.tab=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!=t);say('')};
