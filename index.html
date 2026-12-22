@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Tómbola de sorteos</title>
-<meta name="claude:search" content="Aplicación para hacer sorteos entre personas que comentaron una publicación de Instagram o Facebook. Se pegan los comentarios o una lista de nombres, se ponen reglas y se sacan ganadores y suplentes al azar. Fondo rosa con una tómbola dibujada. Rifa, giveaway, comment picker.">
+<meta name="claude:search" content="Aplicación para hacer sorteos entre personas que comentaron una publicación de Instagram o Facebook. Lee los comentarios de una publicación propia o los recibe pegados, se ponen reglas y se sacan ganadores y suplentes al azar. Fondo rosa con una tómbola dibujada. Rifa, giveaway, comment picker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
 <style>
@@ -30,7 +30,7 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}
-#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
 #tabs button{padding:8px 2px;font-size:14px;border-color:var(--line)}
 #tabs [aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .note{font-size:14px;margin:8px 0 0}ol{padding-left:20px;margin:8px 0;font-size:15px}
@@ -39,6 +39,8 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 #drum{display:block;width:100%;max-height:330px}
 #spin{transform-origin:200px 145px}.on #spin{animation:r .9s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
+#posts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
+#posts button{width:100%;text-align:start;border-color:var(--line);font-weight:400;overflow-wrap:anywhere}#posts b,#posts small{display:block}
 #roll{text-align:center;font-size:clamp(24px,4vw,36px);min-height:44px;overflow-wrap:anywhere}
 #go{width:100%;font-size:20px;min-height:56px;margin-top:16px}
 #res ol{list-style:none;padding:0;margin:14px 0 0}
@@ -71,7 +73,11 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 </section>
 <div style="display:grid;gap:20px">
 <section class="card"><h2>Cargar participantes</h2>
-<div id="tabs" role="tablist"><button role="tab" data-t="ig">Instagram</button><button role="tab" data-t="fb">Facebook</button><button role="tab" data-t="li">Lista</button></div>
+<div id="tabs" role="tablist"><button role="tab" data-t="auto">Automático</button><button role="tab" data-t="ig">Pegar IG</button><button role="tab" data-t="fb">Pegar FB</button><button role="tab" data-t="li">Lista</button></div>
+<div data-p="auto"><p class="note">Trae sola a quienes comentaron una publicación. Debe conectarla la persona que administra la página de Facebook y la cuenta profesional de Instagram.</p>
+<div id="mlog"><label>Token de acceso de Meta<input id="mtok" type="password" autocomplete="off" spellcheck="false"></label><div class="row"><button class="go" id="mgo">Conectar</button></div>
+<details><summary>Cómo conseguir el token</summary><ol><li>Comprueba que la cuenta de Instagram sea profesional y esté vinculada a la página de Facebook.</li><li>Crea una aplicación en <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">Meta for Developers</a> con el usuario que administra la página.</li><li>Abre el <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Explorador de la API Graph</a> y elige esa aplicación.</li><li>Pide un token de usuario con estos permisos: pages_show_list, pages_read_engagement, pages_read_user_content, instagram_basic, instagram_manage_comments. Si tu página está en un portafolio comercial, agrega business_management.</li><li>Autoriza tu página y tu cuenta de Instagram, copia el token y pégalo aquí.</li></ol><p class="note">El token da acceso a tus cuentas: no lo compartas ni lo guardes en GitHub. Aquí solo se envía a Meta y se olvida al cerrar o recargar la página.</p></details></div>
+<div id="mon" hidden><label>Cuenta<select id="macc"></select></label><label class="ck"><input id="mown" type="checkbox" checked>Dejar fuera a la cuenta que publica</label><ul id="posts"></ul><div class="row"><button id="mmore" hidden>Ver más publicaciones</button><button id="mout">Desconectar</button></div></div></div>
 <div data-p="ig"><p class="note">Abre la publicación en Instagram desde una computadora, despliega todos los comentarios, selecciónalos, cópialos y pégalos aquí. También sirve una línea por comentario, así: <b>usuario: comentario</b></p><label>Comentarios copiados<textarea id="igt"></textarea></label><div class="row"><button class="go" id="iget">Agregar comentarios</button></div></div>
 <div data-p="fb"><p class="note">Abre la publicación en Facebook desde una computadora, elige «Todos los comentarios», despliégalos, selecciónalos, cópialos y pégalos aquí. También sirve una línea por comentario, así: <b>Nombre Apellido: comentario</b></p><label>Comentarios copiados<textarea id="fbt"></textarea></label><div class="row"><button class="go" id="fget">Agregar comentarios</button></div><p class="note">Al pegar solo se ve el nombre, así que dos personas que se llaman igual cuentan como una.</p></div>
 <div data-p="li"><label>Un nombre por línea<textarea id="lit"></textarea></label><div class="row"><button class="go" id="lget">Agregar nombres</button></div></div>
@@ -79,8 +85,9 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 <section class="card"><h2>Reglas</h2>
 <label>Oportunidades<select id="mode"><option value="p">Una por persona</option><option value="c">Una por cada comentario</option></select></label>
 <div class="two"><label>Debe incluir el texto<input id="kw" placeholder="#sorteo"></label><label>Menciones mínimas en Instagram<input id="men" type="number" min="0" value="0" inputmode="numeric"></label></div>
+<label>Participar hasta<input id="until" type="datetime-local"></label>
 <label>No participan (separados por comas)<input id="exc" placeholder="@micuenta, Ana"></label>
-<p class="note">Las menciones no se piden en Facebook, porque al copiar se pierde la @. A los nombres de «Lista» no se les pide texto.</p></section></div>
+<p class="note">La fecha solo se aplica a lo que se trae en «Automático». Las menciones no se piden en Facebook, porque ahí las menciones aparecen sin @. A los nombres de «Lista» no se les pide texto.</p></section></div>
 <section class="card wide"><h2 id="cnt"></h2><p class="note" id="sum"></p>
 <div class="row"><input id="q" type="search" placeholder="Buscar participante" aria-label="Buscar participante" style="flex:1 1 220px;width:auto;margin:0"><button id="undo" hidden>Deshacer</button><button id="clear">Vaciar lista</button></div>
 <ul id="list"></ul><p class="note" id="more"></p></section>
@@ -94,8 +101,8 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const demo=['@marisol.reyes','@tavo_ruiz','Lucía Prado','@ferchoLeon','Nadia Ibarra','@pau.torres','Iker Salas','@dani_vega'].map((n,i)=>({s:n[0]=='@'?'ig':'fb',n,k:n,x:'¡Participo! #sorteo @amiga',u:'demo'+i}));
-const F=['nw','ns','mode','kw','men','exc'];
-let st=load(KEY,null)||{items:demo,demo:true,gone:[],hist:[],f:{},tab:'ig'},prev=null,busy=false;
+const F=['nw','ns','mode','kw','men','until','exc'];
+let st=load(KEY,null)||{items:demo,demo:true,gone:[],hist:[],f:{},tab:'auto'},prev=null,busy=false;
 const norm=s=>s.trim().toLowerCase().replace(/^@/,'');
 const pk=i=>i.s+':'+norm(i.k);
 const isTel=n=>/^\+?[\d\s()\-.]{8,}$/.test(n);
@@ -104,11 +111,13 @@ function save(){F.forEach(i=>st.f[i]=$(i).value);if(!store(KEY,st)&&!st.demo)$('
 function say(t,err){$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className=err?'err':''}
 function pool(){
  const kw=$('kw').value.trim().toLowerCase(),men=+$('men').value||0;
+ const until=$('until').value?new Date($('until').value).getTime()+59999:null;
  const ex=new Set($('exc').value.split(',').map(norm).filter(Boolean)),gone=new Set(st.gone),seen=new Map(),out=[];
  for(const i of st.items){
   const p=pk(i);if(gone.has(p)||ex.has(norm(i.n)))continue;
   if(i.x!=null){if(kw&&!i.x.toLowerCase().includes(kw))continue;
    if(men&&i.s=='ig'&&new Set((i.x.match(/@[\p{L}\d_.\-\u2068~]+/gu)||[]).map(m=>m.toLowerCase())).size<men)continue}
+  if(until&&i.t&&i.t>until)continue;
   if($('mode').value=='p'){if(seen.has(p)){seen.get(p).c++;continue}const e={...i,c:1};seen.set(p,e);out.push(e)}else out.push({...i,c:1})}
  return out}
 function draw(){
@@ -123,12 +132,51 @@ function draw(){
  $('hb').hidden=!st.hist.length;$('hist').replaceChildren(...st.hist.map(h=>el('li',h)));
  save()}
 const keep=()=>{prev=JSON.stringify({items:st.items,gone:st.gone,demo:st.demo})};
-function add(arr,what){
+function add(arr,what,drop){
  if(!arr.length){say('No encontré participantes en '+what+'.',true);return 0}
  keep();if(st.demo){st.items=[];st.gone=[];st.demo=false}
+ if(drop)st.items=st.items.filter(i=>!drop(i));
  const have=new Set(st.items.map(i=>i.u)),n=arr.filter(i=>!have.has(i.u)&&have.add(i.u));
  st.items=st.items.concat(n);$('res').hidden=true;
  say(n.length?'Agregué '+n.length.toLocaleString('es')+' de '+what+', de '+new Set(n.map(pk)).size.toLocaleString('es')+' personas.':'Todo lo de '+what+' ya estaba cargado.');draw();return n.length}
+
+/* Automático: API Graph de Meta. El token vive solo en esta variable, nunca se guarda. */
+const G='https://graph.facebook.com/v26.0/';let accs=[],cur=null,after='',gen=0;
+async function meta(path,o){
+ let r;try{r=await fetch(G+path+'?'+new URLSearchParams(o))}catch{throw Error('No pude conectar con Meta. La vista previa de Claude bloquea esta conexión: abre la aplicación en su propia página web. Si ya estás ahí, revisa tu internet o el bloqueador de anuncios.')}
+ const j=await r.json().catch(()=>({})),e=j.error;if(r.ok&&!e)return j;const c=e?.code;
+ throw Error(c==190?'El token no es válido o ya venció. Genera uno nuevo.':c==10||(c>=200&&c<300)?'Al token le falta un permiso. Meta dice: '+e.message:[4,17,32,613].includes(c)?'Meta pidió esperar por demasiadas consultas. Inténtalo más tarde.':'Meta respondió: '+(e?.message||r.status))}
+async function all(path,o,cb){const out=[];let a='';for(;;){const j=await meta(path,{...o,...(a&&{after:a})});out.push(...(j.data||[]));cb?.(out.length);const n=j.paging?.next&&j.paging.cursors?.after;if(!n||n===a)return out;a=n}}
+function out(){gen++;accs=[];cur=null;after='';$('mtok').value='';$('mlog').hidden=false;$('mon').hidden=true;$('posts').replaceChildren()}
+$('mout').onclick=()=>{out();say('')};
+$('mgo').onclick=async()=>{
+ const tk=$('mtok').value.trim();if(!tk)return say('Pega tu token de acceso de Meta.',true);$('mgo').disabled=true;say('Buscando tus cuentas…');
+ try{const ps=await all('me/accounts',{fields:'id,name,access_token,instagram_business_account{id,username}',limit:100,access_token:tk});
+  accs=ps.filter(p=>p.access_token).flatMap(p=>[...(p.instagram_business_account?[{s:'ig',id:p.instagram_business_account.id,n:p.instagram_business_account.username,tk:p.access_token}]:[]),{s:'fb',id:p.id,n:p.name,tk:p.access_token}]);
+  if(!accs.length)throw Error('El token no da acceso a ninguna página. Autoriza tu página de Facebook al generarlo.');
+  $('mtok').value='';$('macc').replaceChildren(...accs.map((a,i)=>{const o=el('option',NET[a.s]+': '+(a.s=='ig'?'@':'')+a.n);o.value=i;return o}));$('mlog').hidden=true;$('mon').hidden=false;
+  await posts(true);if(!accs.some(a=>a.s=='ig'))say('Conecté tu página de Facebook, pero no encontré una cuenta profesional de Instagram vinculada a ella.')}
+ catch(e){say(e.message,true)}finally{$('mgo').disabled=false}};
+async function posts(first){
+ const g=++gen;if(first){cur=accs[+$('macc').value||0];after='';$('posts').replaceChildren()}$('mmore').hidden=true;const a=cur;say('Buscando publicaciones…');
+ try{const j=await meta(a.id+(a.s=='ig'?'/media':'/posts'),{fields:a.s=='ig'?'id,caption,timestamp,comments_count':'id,message,created_time,comments.limit(0).summary(true)',limit:12,access_token:a.tk,...(after&&{after})});
+  if(g!=gen)return;after=j.paging?.next?j.paging.cursors?.after||'':'';
+  $('posts').append(...(j.data||[]).map(p=>{const n=a.s=='ig'?p.comments_count:p.comments?.summary?.total_count,b=el('button'),tx=(p.caption||p.message||'Publicación sin texto').slice(0,110),li=el('li');b.append(el('b',tx),el('small',new Date(p.timestamp||p.created_time).toLocaleDateString('es',{dateStyle:'medium'})+(n==null?'':', '+n+(n==1?' comentario':' comentarios'))));b.onclick=()=>grab(a,p.id,tx,n,g);li.append(b);return li}));
+  $('mmore').hidden=!after;say($('posts').children.length?'Elige la publicación del sorteo.':'Esta cuenta no tiene publicaciones.')}
+ catch(e){if(g==gen){$('mmore').hidden=!after;say(e.message,true)}}}
+$('macc').onchange=()=>posts(true);$('mmore').onclick=()=>posts(false);
+let grabbing=false;
+async function grab(a,id,tx,n,g){
+ if(grabbing)return;grabbing=true;$('posts').querySelectorAll('button').forEach(b=>b.disabled=true);say('Leyendo comentarios…');
+ try{const cs=await all(id+'/comments',{...(a.s=='ig'?{fields:'id,text,timestamp,username,from',limit:50}:{fields:'id,message,created_time,from',filter:'toplevel',limit:100}),access_token:a.tk},k=>say('Leyendo comentarios: '+k.toLocaleString('es')+'…'));
+  if(!cs.length)throw Error(n?'La publicación tiene comentarios, pero Meta no los entregó. Puede deberse a que falta un permiso o a que la aplicación de Meta sigue en modo de desarrollo.':'Esta publicación no tiene comentarios.');
+  let anon=0;const its=[];
+  for(const c of cs){const nm=a.s=='ig'?c.username||c.from?.username:c.from?.name,k=a.s=='ig'?nm:c.from?.id;if(!nm||!k){anon++;continue}if($('mown').checked&&(a.s=='ig'?norm(nm)==norm(a.n):k==a.id))continue;its.push({s:a.s,n:(a.s=='ig'?'@':'')+nm,k,x:c.text||c.message||'',t:Date.parse(c.timestamp||c.created_time)||null,u:a.s+c.id,a:1})}
+  if(!its.length)throw Error(anon?'Meta entregó los comentarios sin el nombre de quien los escribió. Puede deberse a que falta un permiso o a que la aplicación de Meta sigue en modo de desarrollo.':'Solo hay comentarios de tu propia cuenta.');
+  const old=!st.demo&&st.items.some(i=>i.s==a.s&&!i.a);add(its,'«'+tx+'»',i=>i.s==a.s&&!i.a);
+  if(old)$('msg').textContent+=' Quité los comentarios de '+NET[a.s]+' que habías pegado para no contarlos dos veces.';
+  if(anon)say($('msg').textContent+' Atención: '+anon+(anon==1?' comentario llegó sin nombre y no participa.':' comentarios llegaron sin nombre y no participan.'),true)}
+ catch(e){say(e.message+' No agregué a nadie.',true)}finally{grabbing=false;$('posts').querySelectorAll('button').forEach(b=>b.disabled=false)}}
 
 /* Identificador por comentario: volver a pegar lo mismo no duplica */
 function ids(a){const c={};return a.map(i=>{const b=i.s+norm(i.k)+'|'+i.x;c[b]=(c[b]||0)+1;return{...i,u:b+'|'+c[b]}})}
@@ -163,7 +211,7 @@ let last='';
 $('go').onclick=async()=>{
  const lim=(i,a)=>Math.min(100,Math.max(a,Math.floor(+$(i).value)||a)),nw=lim('nw',1),ns=lim('ns',0),p=pool(),ppl=new Set(p.map(pk)).size;$('nw').value=nw;$('ns').value=ns;
  if(!p.length||busy)return;if(ppl<nw+ns){$('res').hidden=true;$('roll').textContent='Faltan participantes: hay '+ppl+' y pides '+(nw+ns);return}
- const w=pick(p,nw+ns),now=new Date(),rules=[$('mode').value=='p'?'una oportunidad por persona':'una oportunidad por comentario',$('kw').value.trim()&&'texto «'+$('kw').value.trim()+'»',+$('men').value>0&&'mínimo '+$('men').value+' menciones en Instagram'].filter(Boolean).join(', '),wasDemo=st.demo;
+ const w=pick(p,nw+ns),now=new Date(),rules=[$('mode').value=='p'?'una oportunidad por persona':'una oportunidad por comentario',$('kw').value.trim()&&'texto «'+$('kw').value.trim()+'»',+$('men').value>0&&'mínimo '+$('men').value+' menciones en Instagram',$('until').value&&'hasta el '+new Date($('until').value).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(', '),wasDemo=st.demo;
  busy=true;$('stage').classList.add('on');$('stage').querySelectorAll('input,button').forEach(b=>b.disabled=true);$('res').hidden=true;
  $('roll').setAttribute('aria-live','off');
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<22;i++){$('roll').textContent=pub(p[rnd(p.length)].n);await new Promise(r=>setTimeout(r,60+i*6))}
