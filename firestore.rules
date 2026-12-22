@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Claves de las paginas de Facebook e Instagram: solo personas con cuenta
+    match /conexion/meta {
+      allow read, write: if request.auth != null;
+    }
+    // Resultados: se pueden leer y agregar, pero no cambiar ni borrar
+    match /sorteos/{id} {
+      allow read, create: if request.auth != null;
+    }
+  }
+}

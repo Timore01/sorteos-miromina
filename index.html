@@ -80,8 +80,8 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 <section class="card"><h2>Cargar participantes</h2>
 <div id="tabs" role="tablist"><button role="tab" data-t="auto">Automático</button><button role="tab" data-t="ig">Pegar IG</button><button role="tab" data-t="fb">Pegar FB</button><button role="tab" data-t="li">Lista</button></div>
 <div data-p="auto"><p class="note">Trae sola a quienes comentaron una publicación. Debe conectarla la persona que administra la página de Facebook y la cuenta profesional de Instagram.</p>
-<div id="mlog"><label>Token de acceso de Meta<input id="mtok" type="password" autocomplete="off" spellcheck="false"></label><div class="row"><button class="go" id="mgo">Conectar</button></div>
-<details><summary>Cómo conseguir el token</summary><ol><li>Comprueba que la cuenta de Instagram sea profesional y esté vinculada a la página de Facebook.</li><li>Crea una aplicación en <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">Meta for Developers</a> con el usuario que administra la página.</li><li>Abre el <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Explorador de la API Graph</a> y elige esa aplicación.</li><li>Pide un token de usuario con estos permisos: pages_show_list, pages_read_engagement, pages_read_user_content, instagram_basic, instagram_manage_comments. Si tu página está en un portafolio comercial, agrega business_management.</li><li>Autoriza tu página y tu cuenta de Instagram, copia el token y pégalo aquí.</li></ol><p class="note">El token da acceso a tus cuentas: no lo compartas ni lo guardes en GitHub. Aquí solo se envía a Meta y se olvida al cerrar o recargar la página.</p></details></div>
+<div id="mlog"><label>Token de acceso de Meta<input id="mtok" type="password" autocomplete="off" spellcheck="false"></label><label class="ck" id="msavl" hidden><input id="msav" type="checkbox" checked>Guardar la conexión para quienes tienen cuenta en esta página</label><div class="row"><button class="go" id="mgo">Conectar</button></div>
+<details><summary>Cómo conseguir el token</summary><ol><li>Comprueba que la cuenta de Instagram sea profesional y esté vinculada a la página de Facebook.</li><li>Crea una aplicación en <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">Meta for Developers</a> con el usuario que administra la página.</li><li>Abre el <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Explorador de la API Graph</a> y elige esa aplicación.</li><li>Pide un token de usuario con estos permisos: pages_show_list, pages_read_engagement, pages_read_user_content, instagram_basic, instagram_manage_comments. Si tu página está en un portafolio comercial, agrega business_management.</li><li>Autoriza tu página y tu cuenta de Instagram, copia el token.</li><li>Para que dure, ábrelo en el <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener">depurador de tokens</a>, pulsa «Ampliar token de acceso» y copia el nuevo.</li><li>Pega el token aquí.</li></ol><p class="note">El token da acceso a tus cuentas: no lo compartas ni lo guardes en GitHub. Si eliges guardar la conexión, las claves de tus páginas quedan en Firebase y las puede usar toda persona con cuenta aquí. Si no, se olvidan al recargar.</p></details></div>
 <div id="mon" hidden><label>Cuenta<select id="macc"></select></label><label class="ck"><input id="mown" type="checkbox" checked>Dejar fuera a la cuenta que publica</label><ul id="posts"></ul><div class="row"><button id="mmore" hidden>Ver más publicaciones</button><button id="mout">Desconectar</button></div></div></div>
 <div data-p="ig"><p class="note">Abre la publicación en Instagram desde una computadora, despliega todos los comentarios, selecciónalos, cópialos y pégalos aquí. También sirve una línea por comentario, así: <b>usuario: comentario</b></p><label>Comentarios copiados<textarea id="igt"></textarea></label><div class="row"><button class="go" id="iget">Agregar comentarios</button></div></div>
 <div data-p="fb"><p class="note">Abre la publicación en Facebook desde una computadora, elige «Todos los comentarios», despliégalos, selecciónalos, cópialos y pégalos aquí. También sirve una línea por comentario, así: <b>Nombre Apellido: comentario</b></p><label>Comentarios copiados<textarea id="fbt"></textarea></label><div class="row"><button class="go" id="fget">Agregar comentarios</button></div><p class="note">Al pegar solo se ve el nombre, así que dos personas que se llaman igual cuentan como una.</p></div>
@@ -96,7 +96,7 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 <section class="card wide"><h2 id="cnt"></h2><p class="note" id="sum"></p>
 <div class="row"><input id="q" type="search" placeholder="Buscar participante" aria-label="Buscar participante" style="flex:1 1 220px;width:auto;margin:0"><button id="undo" hidden>Deshacer</button><button id="clear">Vaciar lista</button></div>
 <ul id="list"></ul><p class="note" id="more"></p></section>
-<section class="card wide" id="hb"><h2>Sorteos anteriores</h2><ul id="hist"></ul><p class="note">Se guardan solo en este navegador.</p></section>
+<section class="card wide" id="hb"><h2>Sorteos anteriores</h2><ul id="hist"></ul><p class="note" id="hnote">Se guardan solo en este navegador.</p></section>
 </main>
 <script>
 {
@@ -134,7 +134,7 @@ function draw(){
  L.replaceChildren(...v.slice(0,200).map(i=>{const li=el('li'),d=el('div'),b=el('button','Quitar');d.append(el('b',i.n),el('small',NET[i.s]+(i.c>1?', '+i.c+' comentarios':'')+(i.x?': '+i.x:'')));b.setAttribute('aria-label','Quitar a '+i.n);b.onclick=()=>{keep();st.gone.push(pk(i));draw()};li.append(d,b);return li}));
  $('more').textContent=v.length>200?'Se muestran 200 de '+v.length+'. Usa el buscador para encontrar a alguien.':v.length?'':'No hay participantes que cumplan las reglas.';
  $('undo').hidden=!prev;if(!busy){$('go').disabled=!p.length;if($('res').hidden)$('roll').textContent=p.length?p.length.toLocaleString('es')+' en la tómbola':'La tómbola está vacía'}
- $('hb').hidden=!st.hist.length;$('hist').replaceChildren(...st.hist.map(h=>el('li',h)));
+ const hs=[...new Set([...past,...st.hist])];$('hb').hidden=!hs.length;$('hist').replaceChildren(...hs.map(h=>el('li',h)));
  save()}
 const keep=()=>{prev=JSON.stringify({items:st.items,gone:st.gone,demo:st.demo})};
 function add(arr,what,drop){
@@ -145,22 +145,40 @@ function add(arr,what,drop){
  st.items=st.items.concat(n);$('res').hidden=true;
  say(n.length?'Agregué '+n.length.toLocaleString('es')+' de '+what+', de '+new Set(n.map(pk)).size.toLocaleString('es')+' personas.':'Todo lo de '+what+' ya estaba cargado.');draw();return n.length}
 
-/* Automático: API Graph de Meta. El token vive solo en esta variable, nunca se guarda. */
+/* Automático: API Graph de Meta. El token de usuario nunca se guarda; las claves de página, solo en Firestore y si la persona lo elige. */
+let fs=null,saved=false,past=[];
 const G='https://graph.facebook.com/v26.0/';let accs=[],cur=null,after='',gen=0;
 async function meta(path,o){
  let r;try{r=await fetch(G+path+'?'+new URLSearchParams(o))}catch{throw Error('No pude conectar con Meta. La vista previa de Claude bloquea esta conexión: abre la aplicación en su propia página web. Si ya estás ahí, revisa tu internet o el bloqueador de anuncios.')}
  const j=await r.json().catch(()=>({})),e=j.error;if(r.ok&&!e)return j;const c=e?.code;
- throw Error(c==190?'El token no es válido o ya venció. Genera uno nuevo.':c==10||(c>=200&&c<300)?'Al token le falta un permiso. Meta dice: '+e.message:[4,17,32,613].includes(c)?'Meta pidió esperar por demasiadas consultas. Inténtalo más tarde.':'Meta respondió: '+(e?.message||r.status))}
+ if(c==190){const x=Error(saved?'La conexión guardada venció o fue anulada. Conecta de nuevo con otro token.':'El token no es válido o ya venció. Genera uno nuevo.');x.old=saved;throw x}
+ throw Error(c==10||(c>=200&&c<300)?'Al token le falta un permiso. Meta dice: '+e.message:[4,17,32,613].includes(c)?'Meta pidió esperar por demasiadas consultas. Inténtalo más tarde.':'Meta respondió: '+(e?.message||r.status))}
 async function all(path,o,cb){const out=[];let a='';for(;;){const j=await meta(path,{...o,...(a&&{after:a})});out.push(...(j.data||[]));cb?.(out.length);const n=j.paging?.next&&j.paging.cursors?.after;if(!n||n===a)return out;a=n}}
-function out(){gen++;accs=[];cur=null;after='';$('mtok').value='';$('mlog').hidden=false;$('mon').hidden=true;$('posts').replaceChildren()}
-$('mout').onclick=()=>{out();say('')};
+function out(){gen++;saved=false;accs=[];cur=null;after='';$('mtok').value='';$('mlog').hidden=false;$('mon').hidden=true;$('posts').replaceChildren()}
+function on(){$('macc').replaceChildren(...accs.map((a,i)=>{const o=el('option',NET[a.s]+': '+(a.s=='ig'?'@':'')+a.n);o.value=i;return o}));$('mlog').hidden=true;$('mon').hidden=false;$('mout').textContent=saved?'Olvidar conexión guardada':'Desconectar'}
+let sure=0;
+$('mout').onclick=async()=>{
+ if(saved){if(Date.now()-sure>5000){sure=Date.now();return say('Esto borra la conexión para todas las personas. Pulsa otra vez para confirmar.')}
+  try{await fs.collection('conexion').doc('meta').delete()}catch{return say('No se pudo borrar la conexión guardada.',true)}}
+ out();say('')};
+/* No se guarda nada si cualquiera puede crearse una cuenta. La contraseña corta hace que esta consulta nunca cree una. */
+async function closed(){try{const j=await(await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+ACCESO.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'prueba@example.com',password:'123'})})).json();return/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(j.error?.message||'')}catch{return false}}
+async function keepMeta(){
+ if(!await closed())return' No guardé la conexión: primero hay que cerrar el registro libre en Firebase.';
+ try{await fs.collection('conexion').doc('meta').set({json:JSON.stringify(accs),creado:new Date().toISOString()})}catch{return' No pude guardar la conexión: revisa que Firestore esté creado y con sus reglas publicadas.'}
+ saved=true;let end;try{end=(await meta('debug_token',{input_token:accs[0].tk,access_token:accs[0].tk})).data?.expires_at}catch{}
+ return end>0?' Conexión guardada, pero vence el '+new Date(end*1000).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})+'. Para que dure más, usa un token ampliado.':' Conexión guardada para la próxima vez.'}
+async function cloud(db){
+ fs=db;$('msavl').hidden=false;
+ db.collection('sorteos').orderBy('creado','desc').limit(100).get().then(q=>{if(fs!=db)return;past=q.docs.map(d=>d.data().texto);$('hnote').textContent='Los sorteos nuevos se guardan en Firebase y los ve toda persona con cuenta aquí.';draw()}).catch(()=>{});
+ try{const d=await db.collection('conexion').doc('meta').get();if(fs!=db||!d.exists||accs.length)return;accs=JSON.parse(d.data().json);saved=true;on();await posts(true)}catch{}}
 $('mgo').onclick=async()=>{
  const tk=$('mtok').value.trim();if(!tk)return say('Pega tu token de acceso de Meta.',true);$('mgo').disabled=true;say('Buscando tus cuentas…');
  try{const ps=await all('me/accounts',{fields:'id,name,access_token,instagram_business_account{id,username}',limit:100,access_token:tk});
   accs=ps.filter(p=>p.access_token).flatMap(p=>[...(p.instagram_business_account?[{s:'ig',id:p.instagram_business_account.id,n:p.instagram_business_account.username,tk:p.access_token}]:[]),{s:'fb',id:p.id,n:p.name,tk:p.access_token}]);
   if(!accs.length)throw Error('El token no da acceso a ninguna página. Autoriza tu página de Facebook al generarlo.');
-  $('mtok').value='';$('macc').replaceChildren(...accs.map((a,i)=>{const o=el('option',NET[a.s]+': '+(a.s=='ig'?'@':'')+a.n);o.value=i;return o}));$('mlog').hidden=true;$('mon').hidden=false;
-  await posts(true);if(!accs.some(a=>a.s=='ig'))say('Conecté tu página de Facebook, pero no encontré una cuenta profesional de Instagram vinculada a ella.')}
+  $('mtok').value='';const extra=fs&&$('msav').checked?await keepMeta():'';on();
+  await posts(true);if(!accs.some(a=>a.s=='ig'))say('Conecté tu página de Facebook, pero no encontré una cuenta profesional de Instagram vinculada a ella.');if(extra&&!$('msg').className)say($('msg').textContent+extra)}
  catch(e){say(e.message,true)}finally{$('mgo').disabled=false}};
 async function posts(first){
  const g=++gen;if(first){cur=accs[+$('macc').value||0];after='';$('posts').replaceChildren()}$('mmore').hidden=true;const a=cur;say('Buscando publicaciones…');
@@ -168,7 +186,7 @@ async function posts(first){
   if(g!=gen)return;after=j.paging?.next?j.paging.cursors?.after||'':'';
   $('posts').append(...(j.data||[]).map(p=>{const n=a.s=='ig'?p.comments_count:p.comments?.summary?.total_count,b=el('button'),tx=(p.caption||p.message||'Publicación sin texto').slice(0,110),li=el('li');b.append(el('b',tx),el('small',new Date(p.timestamp||p.created_time).toLocaleDateString('es',{dateStyle:'medium'})+(n==null?'':', '+n+(n==1?' comentario':' comentarios'))));b.onclick=()=>grab(a,p.id,tx,n,g);li.append(b);return li}));
   $('mmore').hidden=!after;say($('posts').children.length?'Elige la publicación del sorteo.':'Esta cuenta no tiene publicaciones.')}
- catch(e){if(g==gen){$('mmore').hidden=!after;say(e.message,true)}}}
+ catch(e){if(e.old){out();return say(e.message,true)}if(g==gen){$('mmore').hidden=!after;say(e.message,true)}}}
 $('macc').onchange=()=>posts(true);$('mmore').onclick=()=>posts(false);
 let grabbing=false;
 async function grab(a,id,tx,n,g){
@@ -176,12 +194,12 @@ async function grab(a,id,tx,n,g){
  try{const cs=await all(id+'/comments',{...(a.s=='ig'?{fields:'id,text,timestamp,username,from',limit:50}:{fields:'id,message,created_time,from',filter:'toplevel',limit:100}),access_token:a.tk},k=>say('Leyendo comentarios: '+k.toLocaleString('es')+'…'));
   if(!cs.length)throw Error(n?'La publicación tiene comentarios, pero Meta no los entregó. Puede deberse a que falta un permiso o a que la aplicación de Meta sigue en modo de desarrollo.':'Esta publicación no tiene comentarios.');
   let anon=0;const its=[];
-  for(const c of cs){const nm=a.s=='ig'?c.username||c.from?.username:c.from?.name,k=a.s=='ig'?nm:c.from?.id;if(!nm||!k){anon++;continue}if($('mown').checked&&(a.s=='ig'?norm(nm)==norm(a.n):k==a.id))continue;its.push({s:a.s,n:(a.s=='ig'?'@':'')+nm,k,x:c.text||c.message||'',t:Date.parse(c.timestamp||c.created_time)||null,u:a.s+c.id,a:1})}
+  for(const c of cs){const nm=a.s=='ig'?c.username||c.from?.username:c.from?.name,k=a.s=='ig'?nm:c.from?.id;if(!nm||!k){anon++;continue}if($('mown').checked&&(a.s=='ig'?norm(nm)==norm(a.n):k==a.id))continue;its.push({s:a.s,n:(a.s=='ig'?'@':'')+nm,k,x:c.text||c.message||'',t:Date.parse(c.timestamp||c.created_time)||null,u:a.s+c.id,a:1,o:NET[a.s]+' «'+tx.slice(0,80)+'»'})}
   if(!its.length)throw Error(anon?'Meta entregó los comentarios sin el nombre de quien los escribió. Puede deberse a que falta un permiso o a que la aplicación de Meta sigue en modo de desarrollo.':'Solo hay comentarios de tu propia cuenta.');
   const old=!st.demo&&st.items.some(i=>i.s==a.s&&!i.a);add(its,'«'+tx+'»',i=>i.s==a.s&&!i.a);
   if(old)$('msg').textContent+=' Quité los comentarios de '+NET[a.s]+' que habías pegado para no contarlos dos veces.';
   if(anon)say($('msg').textContent+' Atención: '+anon+(anon==1?' comentario llegó sin nombre y no participa.':' comentarios llegaron sin nombre y no participan.'),true)}
- catch(e){say(e.message+' No agregué a nadie.',true)}finally{grabbing=false;$('posts').querySelectorAll('button').forEach(b=>b.disabled=false)}}
+ catch(e){if(e.old)out();say(e.message+' No agregué a nadie.',true)}finally{grabbing=false;$('posts').querySelectorAll('button').forEach(b=>b.disabled=false)}}
 
 /* Identificador por comentario: volver a pegar lo mismo no duplica */
 function ids(a){const c={};return a.map(i=>{const b=i.s+norm(i.k)+'|'+i.x;c[b]=(c[b]||0)+1;return{...i,u:b+'|'+c[b]}})}
@@ -216,7 +234,7 @@ let last='';
 $('go').onclick=async()=>{
  const lim=(i,a)=>Math.min(100,Math.max(a,Math.floor(+$(i).value)||a)),nw=lim('nw',1),ns=lim('ns',0),p=pool(),ppl=new Set(p.map(pk)).size;$('nw').value=nw;$('ns').value=ns;
  if(!p.length||busy)return;if(ppl<nw+ns){$('res').hidden=true;$('roll').textContent='Faltan participantes: hay '+ppl+' y pides '+(nw+ns);return}
- const w=pick(p,nw+ns),now=new Date(),rules=[$('mode').value=='p'?'una oportunidad por persona':'una oportunidad por comentario',$('kw').value.trim()&&'texto «'+$('kw').value.trim()+'»',+$('men').value>0&&'mínimo '+$('men').value+' menciones en Instagram',$('until').value&&'hasta el '+new Date($('until').value).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(', '),wasDemo=st.demo;
+ const w=pick(p,nw+ns),now=new Date(),rules=[$('mode').value=='p'?'una oportunidad por persona':'una oportunidad por comentario',$('kw').value.trim()&&'texto «'+$('kw').value.trim()+'»',+$('men').value>0&&'mínimo '+$('men').value+' menciones en Instagram',$('until').value&&'hasta el '+new Date($('until').value).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(', '),wasDemo=st.demo,pubs=[...new Set(p.map(i=>i.o).filter(Boolean))].join(', ');
  busy=true;$('stage').classList.add('on');$('stage').querySelectorAll('input,button').forEach(b=>b.disabled=true);$('res').hidden=true;
  $('roll').setAttribute('aria-live','off');
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<22;i++){$('roll').textContent=pub(p[rnd(p.length)].n);await new Promise(r=>setTimeout(r,60+i*6))}
@@ -224,9 +242,9 @@ $('go').onclick=async()=>{
  $('roll').textContent=nw>1?'¡Ya hay ganadores!':'¡'+pub(w[0].n)+'!';
  $('wins').replaceChildren(...w.map((i,j)=>{const li=el('li',null,j<nw?'w':'');li.append(el('small',j<nw?(nw>1?'Ganador '+(j+1):'Gana'):'Suplente '+(j-nw+1)),el('b',pub(i.n)),el('small',NET[i.s]+(i.x?': '+i.x.slice(0,140):'')));return li}));
  const when=now.toLocaleString('es',{dateStyle:'long',timeStyle:'short'}),nm=a=>a.map(i=>pub(i.n)+' ('+NET[i.s]+')').join(', ');
- $('acta').textContent=(wasDemo?'Sorteo de prueba con nombres de ejemplo. ':'')+when+'. '+p.length+' oportunidades, '+ppl+' personas. Reglas: '+rules+'.';
+ $('acta').textContent=(wasDemo?'Sorteo de prueba con nombres de ejemplo. ':'')+when+'. '+p.length+' oportunidades, '+ppl+' personas. Reglas: '+rules+'.'+(pubs?' Publicación: '+pubs+'.':'');
  last='Resultado del sorteo\nGana: '+nm(w.slice(0,nw))+(ns?'\nSuplentes: '+nm(w.slice(nw)):'')+'\n'+$('acta').textContent;$('res').hidden=false;
- if(!wasDemo)st.hist=[when+': '+nm(w.slice(0,nw))+(ns?'. Suplentes: '+nm(w.slice(nw)):'')+' ('+ppl+' personas)',...st.hist].slice(0,30);draw()};
+ if(!wasDemo){const tx=when+': '+nm(w.slice(0,nw))+(ns?'. Suplentes: '+nm(w.slice(nw)):'')+' ('+ppl+' personas)'+(pubs?'. Publicación: '+pubs:'');st.hist=[tx,...st.hist].slice(0,30);if(fs){const db=fs;closed().then(c=>{if(!c)throw 0;return db.collection('sorteos').add({texto:tx,detalle:last,creado:now.toISOString(),por:$('mail').textContent})}).then(()=>{if(fs==db)past.unshift(tx)},()=>{$('acta').textContent+=' No se pudo guardar en Firebase; quedó en este navegador.'})}}draw()};
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText(last);e.target.textContent='Copiado'}catch{e.target.textContent='No se pudo copiar'}setTimeout(()=>$('copy').textContent='Copiar resultado',1800)};
 
 const tab=t=>{st.tab=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!=t);say('')};
@@ -248,6 +266,7 @@ async function gate(){
  $('gate').hidden=false;$('gin').disabled=$('greset').disabled=true;$('gerr').textContent='Conectando…';
  let auth;try{for(const m of['app','auth'])await js('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+m+'-compat.js');firebase.initializeApp(ACCESO);auth=firebase.auth()}
  catch{$('gerr').textContent='No se pudo cargar el inicio de sesión. Revisa tu conexión y recarga la página.';return}
+ let db=null;try{await js('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-firestore-compat.js');db=firebase.firestore()}catch{}
  $('gin').disabled=$('greset').disabled=false;$('gerr').textContent='';
  const why=e=>{const c=e?.code||'';return/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Correo o contraseña incorrectos.':/too-many/.test(c)?'Demasiados intentos. Espera unos minutos.':/user-disabled/.test(c)?'Esta cuenta está desactivada.':/network/.test(c)?'Sin conexión. Revisa tu internet.':'No se pudo completar. Inténtalo de nuevo.'};
  $('gform').onsubmit=async e=>{e.preventDefault();const m=$('gmail').value.trim(),p=$('gpass').value;if(!m||!p){$('gerr').textContent='Escribe tu correo y tu contraseña.';return}
@@ -255,7 +274,7 @@ async function gate(){
  $('greset').onclick=async()=>{const m=$('gmail').value.trim();if(!m){$('gerr').textContent='Escribe primero tu correo.';return}
   try{await auth.sendPasswordResetEmail(m);$('gerr').textContent='Si ese correo tiene cuenta, recibirás un enlace para crear una contraseña nueva.'}catch(x){$('gerr').textContent=why(x)}};
  $('exit').onclick=()=>auth.signOut();
- auth.onAuthStateChanged(u=>{app.hidden=!u;$('gate').hidden=!!u;$('who').hidden=!u;$('mail').textContent=u?u.email:'';if(!u){out();say('')}})}
+ auth.onAuthStateChanged(u=>{app.hidden=!u;$('gate').hidden=!!u;$('who').hidden=!u;$('mail').textContent=u?u.email:'';if(!u){fs=null;past=[];out();say('');draw()}else if(db)cloud(db)})}
 gate();
 }
 </script></body></html>
