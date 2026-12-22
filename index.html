@@ -174,7 +174,7 @@ async function cloud(db){
  try{const d=await db.collection('conexion').doc('meta').get();if(fs!=db||!d.exists||accs.length)return;accs=JSON.parse(d.data().json);saved=true;on();await posts(true)}catch{}}
 /* Inicio de sesión con Facebook. El identificador de la app es público; el secreto de la app nunca va aquí.
    Si la app usa «Inicio de sesión con Facebook para empresas», también hace falta el identificador de la configuración. */
-const META_APP='1194506269941488',META_CFG='',PERM='pages_show_list,pages_read_engagement,pages_read_user_content,instagram_basic,instagram_manage_comments,business_management';
+const META_APP='1194506269941488',META_CFG='1638432867595770',PERM='pages_show_list,pages_read_engagement,pages_read_user_content,instagram_basic,instagram_manage_comments,business_management';
 function fbSdk(){
  if(!META_APP||window.FB||!location.protocol.startsWith('http'))return;$('mfb').hidden=false;
  window.fbAsyncInit=()=>{FB.init({appId:META_APP,version:'v26.0',cookie:false,xfbml:false});$('mfbgo').disabled=false};
