@@ -39,6 +39,8 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 #drum{display:block;width:100%;max-height:330px}
 #spin{transform-origin:200px 145px}.on #spin{animation:r .9s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
+#gate{max-width:440px;margin:0 auto 40px;width:calc(100% - 32px)}#gerr{min-height:24px}
+#who{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}#who span{overflow-wrap:anywhere}
 #posts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
 #posts button{width:100%;text-align:start;border-color:var(--line);font-weight:400;overflow-wrap:anywhere}#posts b,#posts small{display:block}
 #roll{text-align:center;font-size:clamp(24px,4vw,36px);min-height:44px;overflow-wrap:anywhere}
@@ -54,8 +56,11 @@ a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:60
 #hist li{margin:6px 0;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.on #spin{animation:none}}
 </style></head><body>
-<header><h1>Tómbola de sorteos</h1><p>Carga a quienes participaron en tu publicación, pon las reglas y saca a los ganadores al azar.</p></header>
-<main>
+<header><h1>Tómbola de sorteos</h1><p>Carga a quienes participaron en tu publicación, pon las reglas y saca a los ganadores al azar.</p><div id="who" hidden><span id="mail"></span><button id="exit">Salir</button></div></header>
+<section class="card" id="gate" hidden><h2>Inicia sesión</h2><p class="note">Solo pueden entrar las personas autorizadas.</p>
+<form id="gform"><label>Correo<input id="gmail" type="email" autocomplete="username"></label><label>Contraseña<input id="gpass" type="password" autocomplete="current-password"></label>
+<p class="note" id="gerr" role="alert"></p><div class="row"><button class="go" id="gin">Entrar</button><button type="button" id="greset">Olvidé mi contraseña</button></div></form></section>
+<main hidden>
 <section class="card" id="stage">
 <svg id="drum" viewBox="0 0 400 300" role="img" aria-label="Tómbola con boletos">
 <ellipse cx="200" cy="284" rx="150" ry="10" fill="#3a0a1d" opacity=".18"/>
@@ -232,5 +237,25 @@ F.forEach(i=>{if(st.f[i]!=null)$(i).value=st.f[i];$(i).addEventListener('input',
 $('tk').innerHTML=[[130,190,-20],[165,205,14],[205,195,-8],[240,212,22],[262,180,-30],[185,232,4],[225,236,-14],[150,160,35],[232,165,10],[190,170,-24]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-22" y="-12" width="44" height="24" rx="3" fill="${['#fff','#ffe08a','#f58aae'][i%3]}" stroke="#3a0a1d" stroke-width="1.5"/><path d="M-11-12v24" stroke="#3a0a1d" stroke-dasharray="3 3"/><path d="M-4-3h18M-4 4h12" stroke="#3a0a1d" stroke-width="2"/></g>`).join('');
 addEventListener('claude:export',e=>e.detail.setRows('#list',pool().map(i=>({Participante:i.n,Red:NET[i.s],Comentario:i.x||''}))));
 tab(st.tab);draw();
+
+/* Acceso con Firebase. Con ACCESO en null la página queda abierta. Estos datos identifican el proyecto y no son secretos;
+   las cuentas se crean en la consola de Firebase, donde también debe estar desactivado el registro de usuarios nuevos. */
+const ACCESO=null;
+const FBV='13.5.0',app=document.querySelector('main');
+const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
+async function gate(){
+ if(!ACCESO||window.claude?.use){app.hidden=false;return}
+ $('gate').hidden=false;$('gin').disabled=$('greset').disabled=true;$('gerr').textContent='Conectando…';
+ let auth;try{for(const m of['app','auth'])await js('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+m+'-compat.js');firebase.initializeApp(ACCESO);auth=firebase.auth()}
+ catch{$('gerr').textContent='No se pudo cargar el inicio de sesión. Revisa tu conexión y recarga la página.';return}
+ $('gin').disabled=$('greset').disabled=false;$('gerr').textContent='';
+ const why=e=>{const c=e?.code||'';return/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Correo o contraseña incorrectos.':/too-many/.test(c)?'Demasiados intentos. Espera unos minutos.':/user-disabled/.test(c)?'Esta cuenta está desactivada.':/network/.test(c)?'Sin conexión. Revisa tu internet.':'No se pudo completar. Inténtalo de nuevo.'};
+ $('gform').onsubmit=async e=>{e.preventDefault();const m=$('gmail').value.trim(),p=$('gpass').value;if(!m||!p){$('gerr').textContent='Escribe tu correo y tu contraseña.';return}
+  $('gin').disabled=true;$('gerr').textContent='Entrando…';try{await auth.signInWithEmailAndPassword(m,p);$('gerr').textContent=''}catch(x){$('gerr').textContent=why(x)}finally{$('gpass').value='';$('gin').disabled=false}};
+ $('greset').onclick=async()=>{const m=$('gmail').value.trim();if(!m){$('gerr').textContent='Escribe primero tu correo.';return}
+  try{await auth.sendPasswordResetEmail(m);$('gerr').textContent='Si ese correo tiene cuenta, recibirás un enlace para crear una contraseña nueva.'}catch(x){$('gerr').textContent=why(x)}};
+ $('exit').onclick=()=>auth.signOut();
+ auth.onAuthStateChanged(u=>{app.hidden=!u;$('gate').hidden=!!u;$('who').hidden=!u;$('mail').textContent=u?u.email:'';if(!u){out();say('')}})}
+gate();
 }
 </script></body></html>
