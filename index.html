@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Tómbola de sorteos</title>
+<meta name="claude:search" content="Aplicación para hacer sorteos entre personas que comentaron una publicación de Instagram o Facebook. Se pegan los comentarios o una lista de nombres, se ponen reglas y se sacan ganadores y suplentes al azar. Fondo rosa con una tómbola dibujada. Rifa, giveaway, comment picker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8a9c4,#2c0817);--ink:light-dark(#3a0a1d,#ffe3ec);--card:light-dark(#fff,#43122a);--line:light-dark(#d9a3b6,#7d3a56);--red:light-dark(#cf1f1f,#ff6a55);--on:light-dark(#fff,#2c0817);--soft:light-dark(#fde4ec,#571b38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:20px max(16px,4vw)}
+h1,h2,.big{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:12px}
+header p{margin:6px 0 0;max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding-top:0}
+.card{background:var(--card);border-radius:18px;padding:20px}
+.wide{grid-column:1/-1}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;margin-top:12px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;margin:4px 0 0}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+input:not([type=checkbox]):not([type=file]),textarea,select{display:block;width:100%;min-height:44px;font:inherit;font-weight:400;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:4px}
+textarea{min-height:130px;resize:vertical}
+input[type=file]{display:block;width:100%;min-height:44px;margin-top:6px;font:inherit}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:var(--on)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#tabs button{padding:8px 2px;font-size:14px;border-color:var(--line)}
+#tabs [aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.note{font-size:14px;margin:8px 0 0}ol{padding-left:20px;margin:8px 0;font-size:15px}
+a{color:var(--red)}details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+#msg{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--soft)}#msg.err{border:2px solid var(--red)}
+#drum{display:block;width:100%;max-height:330px}
+#spin{transform-origin:200px 145px}.on #spin{animation:r .9s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+#roll{text-align:center;font-size:clamp(24px,4vw,36px);min-height:44px;overflow-wrap:anywhere}
+#go{width:100%;font-size:20px;min-height:56px;margin-top:16px}
+#res ol{list-style:none;padding:0;margin:14px 0 0}
+#res li{padding:12px 16px;margin-top:8px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere}
+#res li.w{background:var(--red);color:var(--on)}#res li.w b{font-size:22px}
+#res small{display:block;font-size:14px}
+#list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
+#list li{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:4px 4px 4px 12px}
+#list div{flex:1}#list b,#list small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list small{font-size:13px}
+#list button{border:0;padding:8px 12px}
+#hist li{margin:6px 0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.on #spin{animation:none}}
+</style></head><body>
+<header><h1>Tómbola de sorteos</h1><p>Carga a quienes participaron en tu publicación, pon las reglas y saca a los ganadores al azar.</p></header>
+<main>
+<section class="card" id="stage">
+<svg id="drum" viewBox="0 0 400 300" role="img" aria-label="Tómbola con boletos">
+<ellipse cx="200" cy="284" rx="150" ry="10" fill="#3a0a1d" opacity=".18"/>
+<path d="M92 282 188 145h24l96 137h-26L200 170 118 282z" fill="#8f1420"/><path d="M200 145h12l96 137h-26L200 170z" fill="#6b0d18"/>
+<g id="spin"><circle cx="200" cy="145" r="124" fill="#ffd9e5" stroke="#cf1f1f" stroke-width="13"/><g id="tk"></g>
+<g stroke="#cf1f1f" stroke-width="4" opacity=".55"><path d="M200 21v248M76 145h248M112 57l176 176M288 57 112 233"/></g>
+<rect x="172" y="13" width="56" height="17" rx="5" fill="#8f1420"/></g>
+<path d="M112 92a104 104 0 0 1 62-46" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+<circle cx="200" cy="145" r="17" fill="#8f1420"/><circle cx="196" cy="141" r="6" fill="#ef7c7c"/>
+</svg>
+<div id="roll" class="big" aria-live="polite"></div>
+<div class="two"><label>Ganadores<input id="nw" type="number" min="1" max="100" value="1" inputmode="numeric"></label><label>Suplentes<input id="ns" type="number" min="0" max="100" value="0" inputmode="numeric"></label></div>
+<button class="go" id="go">Sortear</button>
+<div id="res" hidden><ol id="wins"></ol><p class="note" id="acta"></p><div class="row"><button id="copy">Copiar resultado</button></div></div>
+</section>
+<div style="display:grid;gap:20px">
+<section class="card"><h2>Cargar participantes</h2>
+<div id="tabs" role="tablist"><button role="tab" data-t="ig">Instagram</button><button role="tab" data-t="fb">Facebook</button><button role="tab" data-t="li">Lista</button></div>
+<div data-p="ig"><p class="note">Abre la publicación en Instagram desde una computadora, despliega todos los comentarios, selecciónalos, cópialos y pégalos aquí. También sirve una línea por comentario, así: <b>usuario: comentario</b></p><label>Comentarios copiados<textarea id="igt"></textarea></label><div class="row"><button class="go" id="iget">Agregar comentarios</button></div></div>
+<div data-p="fb"><p class="note">Abre la publicación en Facebook desde una computadora, elige «Todos los comentarios», despliégalos, selecciónalos, cópialos y pégalos aquí. También sirve una línea por comentario, así: <b>Nombre Apellido: comentario</b></p><label>Comentarios copiados<textarea id="fbt"></textarea></label><div class="row"><button class="go" id="fget">Agregar comentarios</button></div><p class="note">Al pegar solo se ve el nombre, así que dos personas que se llaman igual cuentan como una.</p></div>
+<div data-p="li"><label>Un nombre por línea<textarea id="lit"></textarea></label><div class="row"><button class="go" id="lget">Agregar nombres</button></div></div>
+<div id="msg" role="status" hidden></div></section>
+<section class="card"><h2>Reglas</h2>
+<label>Oportunidades<select id="mode"><option value="p">Una por persona</option><option value="c">Una por cada comentario</option></select></label>
+<div class="two"><label>Debe incluir el texto<input id="kw" placeholder="#sorteo"></label><label>Menciones mínimas en Instagram<input id="men" type="number" min="0" value="0" inputmode="numeric"></label></div>
+<label>No participan (separados por comas)<input id="exc" placeholder="@micuenta, Ana"></label>
+<p class="note">Las menciones no se piden en Facebook, porque al copiar se pierde la @. A los nombres de «Lista» no se les pide texto.</p></section></div>
+<section class="card wide"><h2 id="cnt"></h2><p class="note" id="sum"></p>
+<div class="row"><input id="q" type="search" placeholder="Buscar participante" aria-label="Buscar participante" style="flex:1 1 220px;width:auto;margin:0"><button id="undo" hidden>Deshacer</button><button id="clear">Vaciar lista</button></div>
+<ul id="list"></ul><p class="note" id="more"></p></section>
+<section class="card wide" id="hb"><h2>Sorteos anteriores</h2><ul id="hist"></ul><p class="note">Se guardan solo en este navegador.</p></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='tombola-v1';
+const NET={ig:'Instagram',fb:'Facebook',li:'Lista'};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const demo=['@marisol.reyes','@tavo_ruiz','Lucía Prado','@ferchoLeon','Nadia Ibarra','@pau.torres','Iker Salas','@dani_vega'].map((n,i)=>({s:n[0]=='@'?'ig':'fb',n,k:n,x:'¡Participo! #sorteo @amiga',u:'demo'+i}));
+const F=['nw','ns','mode','kw','men','exc'];
+let st=load(KEY,null)||{items:demo,demo:true,gone:[],hist:[],f:{},tab:'ig'},prev=null,busy=false;
+const norm=s=>s.trim().toLowerCase().replace(/^@/,'');
+const pk=i=>i.s+':'+norm(i.k);
+const isTel=n=>/^\+?[\d\s()\-.]{8,}$/.test(n);
+const pub=n=>isTel(n)?'Número terminado en '+n.replace(/\D/g,'').slice(-4):n;
+function save(){F.forEach(i=>st.f[i]=$(i).value);if(!store(KEY,st)&&!st.demo)$('sum').textContent+=' Este navegador no puede guardar la lista: si recargas, se pierde.'}
+function say(t,err){$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className=err?'err':''}
+function pool(){
+ const kw=$('kw').value.trim().toLowerCase(),men=+$('men').value||0;
+ const ex=new Set($('exc').value.split(',').map(norm).filter(Boolean)),gone=new Set(st.gone),seen=new Map(),out=[];
+ for(const i of st.items){
+  const p=pk(i);if(gone.has(p)||ex.has(norm(i.n)))continue;
+  if(i.x!=null){if(kw&&!i.x.toLowerCase().includes(kw))continue;
+   if(men&&i.s=='ig'&&new Set((i.x.match(/@[\p{L}\d_.\-\u2068~]+/gu)||[]).map(m=>m.toLowerCase())).size<men)continue}
+  if($('mode').value=='p'){if(seen.has(p)){seen.get(p).c++;continue}const e={...i,c:1};seen.set(p,e);out.push(e)}else out.push({...i,c:1})}
+ return out}
+function draw(){
+ const p=pool(),q=$('q').value.trim().toLowerCase(),v=q?p.filter(i=>i.n.toLowerCase().includes(q)):p,L=$('list');
+ const one=$('mode').value=='p';
+ $('cnt').textContent=p.length.toLocaleString('es')+(one?(p.length==1?' participante':' participantes'):(p.length==1?' oportunidad':' oportunidades'));
+ const by=Object.keys(NET).map(s=>[NET[s],p.filter(i=>i.s==s).length]).filter(a=>a[1]).map(a=>a[0]+': '+a[1]).join(', ');
+ $('sum').textContent=st.demo?'Son nombres de ejemplo. Se borran solos cuando cargues los tuyos.':(by?by+'. ':'')+st.items.length.toLocaleString('es')+' comentarios o nombres cargados en total.'+(one?' Quien participa en dos redes cuenta una vez en cada una.':'');
+ L.replaceChildren(...v.slice(0,200).map(i=>{const li=el('li'),d=el('div'),b=el('button','Quitar');d.append(el('b',i.n),el('small',NET[i.s]+(i.c>1?', '+i.c+' comentarios':'')+(i.x?': '+i.x:'')));b.setAttribute('aria-label','Quitar a '+i.n);b.onclick=()=>{keep();st.gone.push(pk(i));draw()};li.append(d,b);return li}));
+ $('more').textContent=v.length>200?'Se muestran 200 de '+v.length+'. Usa el buscador para encontrar a alguien.':v.length?'':'No hay participantes que cumplan las reglas.';
+ $('undo').hidden=!prev;if(!busy){$('go').disabled=!p.length;if($('res').hidden)$('roll').textContent=p.length?p.length.toLocaleString('es')+' en la tómbola':'La tómbola está vacía'}
+ $('hb').hidden=!st.hist.length;$('hist').replaceChildren(...st.hist.map(h=>el('li',h)));
+ save()}
+const keep=()=>{prev=JSON.stringify({items:st.items,gone:st.gone,demo:st.demo})};
+function add(arr,what){
+ if(!arr.length){say('No encontré participantes en '+what+'.',true);return 0}
+ keep();if(st.demo){st.items=[];st.gone=[];st.demo=false}
+ const have=new Set(st.items.map(i=>i.u)),n=arr.filter(i=>!have.has(i.u)&&have.add(i.u));
+ st.items=st.items.concat(n);$('res').hidden=true;
+ say(n.length?'Agregué '+n.length.toLocaleString('es')+' de '+what+', de '+new Set(n.map(pk)).size.toLocaleString('es')+' personas.':'Todo lo de '+what+' ya estaba cargado.');draw();return n.length}
+
+/* Identificador por comentario: volver a pegar lo mismo no duplica */
+function ids(a){const c={};return a.map(i=>{const b=i.s+norm(i.k)+'|'+i.x;c[b]=(c[b]||0)+1;return{...i,u:b+'|'+c[b]}})}
+
+/* Facebook: cada comentario termina en una línea de tiempo («2 d»); la primera línea del bloque es el nombre */
+function fb(txt){
+ const T=/^(hace\s+)?(\d+\s?(s|seg|min|m|h|d|día|días|sem|w|semanas?|años?|y)\.?|ahora|justo ahora|just now)(\s*[·•].*)?$/i;
+ const skip=/^(me gusta|like|responder|reply|compartir|share|editado|edited|ver traducción|see translation|autor|author|seguir|follow|·|•|[\d.,]+( mil)?|(fan|seguidor).{0,3} destacad[oa]|top fan|(ver|ocultar|view|hide)\b.*(respuestas?|repl(y|ies)|comentarios|comments).*|.*\b(respondió|replied)\b.*|(más relevantes|todos los comentarios|más recientes|most relevant|all comments|newest))$/i;
+ const L=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),out=[];
+ if(L.some((l,i)=>i&&T.test(l))){let b=[];for(const l of L){if(T.test(l)){if(b.length)out.push({s:'fb',n:b[0],k:b[0],x:b.slice(1).join(' ')});b=[]}else if(!skip.test(l))b.push(l)}}
+ else for(const l of L){if(skip.test(l))continue;const m=l.match(/^([^:\t;]{1,80})[:\t;]\s*(.*)$/),n=(m?m[1]:l).trim();out.push({s:'fb',n,k:n,x:m?m[2]:''})}
+ return ids(out)}
+
+/* Instagram */
+function ig(txt){
+ const L=txt.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^[·•]$/.test(l)),U=/^@?[a-z0-9._]{1,30}$/i,T=/^(hace\s+)?\d+\s?(s|seg|min|m|h|d|día|días|sem|w|semanas?|años?|y)\.?(\s*[·•].*)?$/i,out=[];
+ const skip=/^(responder|reply|ver traducción|see translation|me gusta|like|editado|edited|verificado|verified|(ver|ocultar|view|hide)\b.*(respuestas?|repl(y|ies)).*|\d[\d.,]*\s*(me gusta|likes?)|(foto|imagen) del perfil de .*|.*'s profile picture)$/i;
+ let cur=null;const push=(n,x)=>{cur={s:'ig',n:'@'+n.replace(/^@/,''),k:n,x};out.push(cur)};
+ const timed=L.some((l,i)=>T.test(l)&&i&&L.slice(Math.max(0,i-2),i).some(a=>U.test(a)));
+ for(let i=0;i<L.length;i++){const l=L[i];
+  if(timed){const nx=L.slice(i+1).filter(a=>!/^(verificado|verified)$/i.test(a))[0]||'';if(U.test(l)&&!T.test(l)&&!skip.test(l)&&T.test(nx))push(l.trim(),'');else if(cur&&!T.test(l)&&!skip.test(l))cur.x+=(cur.x?' ':'')+l}
+  else{const m=l.match(/^@?([a-z0-9._]{1,30})\s*[:,;\t]\s*(.*)$/i)||l.match(/^@?([a-z0-9._]{1,30})\s+(.+)$/i);if(U.test(l)&&!skip.test(l))push(l,'');else if(m&&!skip.test(l))push(m[1],m[2])}}
+ return ids(out)}
+$('iget').onclick=()=>{if(add(ig($('igt').value),'Instagram'))$('igt').value=''};
+$('fget').onclick=()=>{if(add(fb($('fbt').value),'Facebook'))$('fbt').value=''};
+$('lget').onclick=()=>{if(add($('lit').value.split(/\r?\n/).map(n=>n.trim()).filter(Boolean).map(n=>({s:'li',n,k:n,x:null,u:'li'+norm(n)})),'la lista'))$('lit').value=''};
+
+/* Sorteo: azar criptográfico sin sesgo */
+function rnd(n){const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n}
+function pick(p,n){p=p.slice();const out=[],seen=new Set();while(p.length&&out.length<n){const i=rnd(p.length),w=p[i];p[i]=p[p.length-1];p.pop();const k=pk(w);if(!seen.has(k)){seen.add(k);out.push(w)}}return out}
+let last='';
+$('go').onclick=async()=>{
+ const lim=(i,a)=>Math.min(100,Math.max(a,Math.floor(+$(i).value)||a)),nw=lim('nw',1),ns=lim('ns',0),p=pool(),ppl=new Set(p.map(pk)).size;$('nw').value=nw;$('ns').value=ns;
+ if(!p.length||busy)return;if(ppl<nw+ns){$('res').hidden=true;$('roll').textContent='Faltan participantes: hay '+ppl+' y pides '+(nw+ns);return}
+ const w=pick(p,nw+ns),now=new Date(),rules=[$('mode').value=='p'?'una oportunidad por persona':'una oportunidad por comentario',$('kw').value.trim()&&'texto «'+$('kw').value.trim()+'»',+$('men').value>0&&'mínimo '+$('men').value+' menciones en Instagram'].filter(Boolean).join(', '),wasDemo=st.demo;
+ busy=true;$('stage').classList.add('on');$('stage').querySelectorAll('input,button').forEach(b=>b.disabled=true);$('res').hidden=true;
+ $('roll').setAttribute('aria-live','off');
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<22;i++){$('roll').textContent=pub(p[rnd(p.length)].n);await new Promise(r=>setTimeout(r,60+i*6))}
+ $('roll').setAttribute('aria-live','polite');$('stage').classList.remove('on');$('stage').querySelectorAll('input,button').forEach(b=>b.disabled=false);busy=false;
+ $('roll').textContent=nw>1?'¡Ya hay ganadores!':'¡'+pub(w[0].n)+'!';
+ $('wins').replaceChildren(...w.map((i,j)=>{const li=el('li',null,j<nw?'w':'');li.append(el('small',j<nw?(nw>1?'Ganador '+(j+1):'Gana'):'Suplente '+(j-nw+1)),el('b',pub(i.n)),el('small',NET[i.s]+(i.x?': '+i.x.slice(0,140):'')));return li}));
+ const when=now.toLocaleString('es',{dateStyle:'long',timeStyle:'short'}),nm=a=>a.map(i=>pub(i.n)+' ('+NET[i.s]+')').join(', ');
+ $('acta').textContent=(wasDemo?'Sorteo de prueba con nombres de ejemplo. ':'')+when+'. '+p.length+' oportunidades, '+ppl+' personas. Reglas: '+rules+'.';
+ last='Resultado del sorteo\nGana: '+nm(w.slice(0,nw))+(ns?'\nSuplentes: '+nm(w.slice(nw)):'')+'\n'+$('acta').textContent;$('res').hidden=false;
+ if(!wasDemo)st.hist=[when+': '+nm(w.slice(0,nw))+(ns?'. Suplentes: '+nm(w.slice(nw)):'')+' ('+ppl+' personas)',...st.hist].slice(0,30);draw()};
+$('copy').onclick=async e=>{try{await navigator.clipboard.writeText(last);e.target.textContent='Copiado'}catch{e.target.textContent='No se pudo copiar'}setTimeout(()=>$('copy').textContent='Copiar resultado',1800)};
+
+const tab=t=>{st.tab=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));document.querySelectorAll('[data-p]').forEach(d=>d.hidden=d.dataset.p!=t);say('')};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab(b.dataset.t);save()});
+$('clear').onclick=()=>{keep();st.items=[];st.gone=[];st.demo=false;$('res').hidden=true;draw()};
+$('undo').onclick=()=>{Object.assign(st,JSON.parse(prev));prev=null;$('res').hidden=true;draw()};
+F.forEach(i=>{if(st.f[i]!=null)$(i).value=st.f[i];$(i).addEventListener('input',()=>{if(i!='nw'&&i!='ns')$('res').hidden=true;draw()})});$('q').oninput=draw;
+$('tk').innerHTML=[[130,190,-20],[165,205,14],[205,195,-8],[240,212,22],[262,180,-30],[185,232,4],[225,236,-14],[150,160,35],[232,165,10],[190,170,-24]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-22" y="-12" width="44" height="24" rx="3" fill="${['#fff','#ffe08a','#f58aae'][i%3]}" stroke="#3a0a1d" stroke-width="1.5"/><path d="M-11-12v24" stroke="#3a0a1d" stroke-dasharray="3 3"/><path d="M-4-3h18M-4 4h12" stroke="#3a0a1d" stroke-width="2"/></g>`).join('');
+addEventListener('claude:export',e=>e.detail.setRows('#list',pool().map(i=>({Participante:i.n,Red:NET[i.s],Comentario:i.x||''}))));
+tab(st.tab);draw();
+}
+</script></body></html>
