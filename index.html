@@ -188,6 +188,13 @@ async function posts(first){
   $('mmore').hidden=!after;say($('posts').children.length?'Elige la publicación del sorteo.':'Esta cuenta no tiene publicaciones.')}
  catch(e){if(e.old){out();return say(e.message,true)}if(g==gen){$('mmore').hidden=!after;say(e.message,true)}}}
 $('macc').onchange=()=>posts(true);$('mmore').onclick=()=>posts(false);
+/* Pregunta a Meta qué permisos tiene la clave de esta página para decir la causa */
+async function whyAnon(a){
+ const need=a.s=='ig'?['instagram_basic','instagram_manage_comments']:['pages_read_engagement','pages_read_user_content'];
+ let sc;try{sc=(await meta('debug_token',{input_token:a.tk,access_token:a.tk})).data?.scopes}catch{}
+ if(!Array.isArray(sc))return'Revisa que el token tenga '+need.join(' y ')+', y que la aplicación de Meta esté publicada.';
+ const no=need.filter(x=>!sc.includes(x));
+ return no.length?'Al token le falta el permiso '+no.join(' y ')+'. Agrégalo, genera otro token y conecta de nuevo.':'El token sí tiene los permisos necesarios, así que lo más probable es que la aplicación de Meta no esté publicada o que Meta pida acceso avanzado para mostrar los nombres.'}
 let grabbing=false;
 async function grab(a,id,tx,n,g){
  if(grabbing)return;grabbing=true;$('posts').querySelectorAll('button').forEach(b=>b.disabled=true);say('Leyendo comentarios…');
@@ -195,7 +202,9 @@ async function grab(a,id,tx,n,g){
   if(!cs.length)throw Error(n?'La publicación tiene comentarios, pero Meta no los entregó. Puede deberse a que falta un permiso o a que la aplicación de Meta sigue en modo de desarrollo.':'Esta publicación no tiene comentarios.');
   let anon=0;const its=[];
   for(const c of cs){const nm=a.s=='ig'?c.username||c.from?.username:c.from?.name,k=a.s=='ig'?nm:c.from?.id;if(!nm||!k){anon++;continue}if($('mown').checked&&(a.s=='ig'?norm(nm)==norm(a.n):k==a.id))continue;its.push({s:a.s,n:(a.s=='ig'?'@':'')+nm,k,x:c.text||c.message||'',t:Date.parse(c.timestamp||c.created_time)||null,u:a.s+c.id,a:1,o:NET[a.s]+' «'+tx.slice(0,80)+'»'})}
-  if(!its.length)throw Error(anon?'Meta entregó los comentarios sin el nombre de quien los escribió. Puede deberse a que falta un permiso o a que la aplicación de Meta sigue en modo de desarrollo.':'Solo hay comentarios de tu propia cuenta.');
+  /* Con muchos comentarios sin nombre el sorteo sería injusto: mejor no agregar a nadie */
+  if(anon&&anon>cs.length*.1)throw Error('Meta entregó '+anon.toLocaleString('es')+' de '+cs.length.toLocaleString('es')+' comentarios sin el nombre de quien los escribió. '+await whyAnon(a));
+  if(!its.length)throw Error('Solo hay comentarios de la cuenta que publica.');
   const old=!st.demo&&st.items.some(i=>i.s==a.s&&!i.a);add(its,'«'+tx+'»',i=>i.s==a.s&&!i.a);
   if(old)$('msg').textContent+=' Quité los comentarios de '+NET[a.s]+' que habías pegado para no contarlos dos veces.';
   if(anon)say($('msg').textContent+' Atención: '+anon+(anon==1?' comentario llegó sin nombre y no participa.':' comentarios llegaron sin nombre y no participan.'),true)}
