@@ -21,3 +21,9 @@ Usa la API Graph de Meta y solo lee cuentas propias: páginas de Facebook que ad
 Permisos del token: `pages_show_list`, `pages_read_engagement`, `pages_read_user_content`, `instagram_basic`, `instagram_manage_comments` y, si la página está en un portafolio comercial, `business_management`.
 
 El token se escribe en la página, solo se envía a Meta y no se guarda. Nunca lo pongas en este repositorio.
+
+## Quién puede entrar
+
+La página pide correo y contraseña con Firebase Authentication (proyecto `sorteo-molinos`). Las personas se agregan o se quitan en la consola de Firebase, en «Authentication», «Usuarios». El registro libre debe estar desactivado en «Configuración», «Acciones del usuario».
+
+La configuración de Firebase que está en `index.html` no es secreta. El código de este repositorio es público.

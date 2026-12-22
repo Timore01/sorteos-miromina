@@ -240,7 +240,7 @@ tab(st.tab);draw();
 
 /* Acceso con Firebase. Con ACCESO en null la página queda abierta. Estos datos identifican el proyecto y no son secretos;
    las cuentas se crean en la consola de Firebase, donde también debe estar desactivado el registro de usuarios nuevos. */
-const ACCESO=null;
+const ACCESO={apiKey:'AIzaSyCq18rzpWruCSQ9Ldelqk6nhx413lN39P4',authDomain:'sorteo-molinos.firebaseapp.com',projectId:'sorteo-molinos',storageBucket:'sorteo-molinos.firebasestorage.app',messagingSenderId:'865647493625',appId:'1:865647493625:web:388ee7b71c97d3b2ea7d28'};
 const FBV='13.5.0',app=document.querySelector('main');
 const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
 async function gate(){
