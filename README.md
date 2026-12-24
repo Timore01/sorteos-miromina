@@ -4,11 +4,13 @@ Página para sortear entre quienes comentaron una publicación de Instagram o Fa
 
 ## Uso
 
-1. En «Automático», conecta tus cuentas con un token de Meta y elige la publicación. También puedes pegar los comentarios o una lista de nombres.
-2. Pon las reglas: texto obligatorio, menciones, personas excluidas y oportunidades por persona o por comentario.
-3. Elige cuántos ganadores y suplentes quieres, y pulsa «Sortear».
+1. En «Conexión e historial», conecta las cuentas con Meta. Se hace una vez si guardas la conexión.
+2. Abre la página de Instagram o la de Facebook. Cada una tiene su propia lista y sus propias reglas.
+3. En «Automático», elige la publicación. También puedes pegar los comentarios o una lista de nombres.
+4. Pon las reglas: texto obligatorio, menciones, personas excluidas y oportunidades por persona o por comentario.
+5. Elige cuántos ganadores y suplentes quieres, y pulsa «Sortear».
 
-Los participantes se guardan solo en tu navegador. Los resultados se guardan también en Firestore.
+Los participantes se guardan solo en tu navegador. Los resultados se guardan también en Firestore y se ven en «Conexión e historial».
 
 ## Publicarla con GitHub Pages
 
