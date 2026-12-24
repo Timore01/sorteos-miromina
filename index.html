@@ -68,16 +68,19 @@ a{color:var(--brand)}details{margin-top:12px}summary{cursor:pointer;font-weight:
 .lv{display:none}
 /* Pantalla para transmitir: solo el logo, la tómbola y el resultado */
 .live #top,.live #load,.live #rules,.live #people,.live .nolv{display:none!important}
-.live main{max-width:none;padding:0}.live #vnet{display:block}.live .lv{display:block}
-.live #stage{color-scheme:light;color:#0b2540;border-radius:0;min-height:100vh;min-height:100dvh;padding:max(20px,3vh) 5vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh}
-.live #stage .logo{width:min(300px,56vw)}.live #nt{font-size:clamp(24px,3.6vw,52px);margin:0}.live #np{font-size:clamp(18px,2.2vw,32px);margin:0}
-.live #drum{max-height:46vh;flex:0 1 auto}.live #stage.done #drum{max-height:27vh}
-.live #roll{font-size:clamp(36px,8vw,112px);width:100%}.live #roll.lg{font-size:clamp(24px,4vw,56px)}
+.live main{max-width:none;padding:0}.live #vnet{display:block}.live .lv{display:block}.live #stage:not(.done) #lvw{display:none}
+.live #stage{color-scheme:light;color:#0b2540;border-radius:0;min-height:100vh;min-height:100dvh;padding:88px 5vw 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh}
+.live #stage .logo{width:min(300px,56vw,38vh)}@media(min-width:900px){.live #stage{padding-top:20px;padding-bottom:20px}}.live #nt{font-size:clamp(24px,min(3.6vw,6vh),52px);margin:0}.live #np{font-size:clamp(18px,2.2vw,32px);margin:0}
+.live #drum{max-height:38vh;flex:0 1 auto}.live #stage.done #drum{max-height:27vh}
+.live #roll{font-size:clamp(36px,min(8vw,12vh),112px);width:100%}.live #roll.lg{font-size:clamp(24px,4vw,56px)}
 .live #go{width:auto;min-width:min(340px,80vw);font-size:24px;min-height:64px;margin:0}.live #stage.done #go{min-height:48px;font-size:17px;min-width:0}
 .live .done #go,.live #stage.done #go{order:2;background:transparent;color:inherit;border-color:#9db6cc}.live .done #roll{color:#064c86}.live #res small{font-size:17px}
 .live #res{width:min(1100px,100%)}.live #wins{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:0}.live #wins.one li.w{display:none}
 .live #res li{margin:0;flex:1 1 300px;max-width:760px;text-align:center}.live #res li.w b{font-size:clamp(22px,3vw,40px)}
-#lvx{position:absolute;top:12px;right:12px;font-size:14px;border-color:#9db6cc}
+/* Reloj fijo: se ve siempre, aunque la lista de ganadores obligue a bajar */
+.live #lvc{position:fixed;max-width:calc(100% - 110px);z-index:1;top:12px;left:12px;padding:6px 12px;border-radius:10px;background:#fff;text-align:start;font-size:clamp(14px,1.3vw,18px);font-weight:600;line-height:1.25}
+#lvc b{display:block;font-size:clamp(24px,2.6vw,38px);color:#064c86;font-variant-numeric:tabular-nums}#lvw{margin:0;font-size:clamp(16px,1.5vw,21px);font-weight:600}
+#lvx{position:fixed;z-index:1;background:#fff;top:12px;right:12px;font-size:14px;border-color:#9db6cc}
 dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#04192ecc}
 #ibox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}#ipv{display:block;width:100%;height:auto;border-radius:12px}
 @media(max-width:620px){#ibox{grid-template-columns:minmax(0,1fr)}#ipv{max-width:220px;margin:auto}}
@@ -91,7 +94,7 @@ dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflo
 <p class="note" id="gerr" role="alert"></p><div class="row"><button class="go" id="gin">Entrar</button><button type="button" id="greset">Olvidé mi contraseña</button></div></form></section>
 <main hidden>
 <div id="vnet">
-<section class="card" id="stage"><button id="lvx" class="lv">Salir de la pantalla</button><img class="logo lv" id="logo2" alt="Miromina, acero de calidad" width="362" height="97"><h2 id="nt"></h2><p id="np" hidden></p>
+<section class="card" id="stage"><button id="lvx" class="lv">Salir</button><div id="lvc" class="lv"><span></span><b></b></div><img class="logo lv" id="logo2" alt="Miromina, acero de calidad" width="362" height="97"><h2 id="nt"></h2><p id="np" hidden></p>
 <svg id="drum" viewBox="0 0 400 300" role="img" aria-label="Tómbola con boletos">
 <ellipse cx="200" cy="284" rx="150" ry="10" fill="#0b2540" opacity=".18"/>
 <path d="M92 282 188 145h24l96 137h-26L200 170 118 282z" fill="#033260"/><path d="M200 145h12l96 137h-26L200 170z" fill="#02213f"/>
@@ -102,6 +105,7 @@ dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflo
 <circle cx="200" cy="145" r="17" fill="#033260"/><circle cx="196" cy="141" r="6" fill="#8cc4f5"/>
 </svg>
 <div id="roll" class="big" aria-live="polite"></div>
+<p id="lvw" class="lv"></p>
 <div class="two nolv"><label>Ganadores<input id="nw" type="number" min="1" max="100" value="1" inputmode="numeric"></label><label>Suplentes<input id="ns" type="number" min="0" max="100" value="0" inputmode="numeric"></label></div>
 <button class="go" id="go">Sortear</button>
 <div class="row nolv" style="justify-content:center"><button id="lvb">Pantalla para transmitir</button></div>
@@ -323,15 +327,16 @@ $('go').onclick=async()=>{
  $('roll').setAttribute('aria-live','off');
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<22;i++){$('roll').textContent=pub(p[rnd(p.length)].n);$('roll').classList.toggle('lg',$('roll').textContent.length>26);await new Promise(r=>setTimeout(r,60+i*6))}
  $('roll').setAttribute('aria-live','polite');$('stage').classList.remove('on');$('stage').querySelectorAll('input,button').forEach(b=>b.disabled=false);busy=false;
- D={s,on:true,at:now,nom:$('nom').value.trim(),pre:$('pre').value.trim(),w,p,nw,used:new Set(w.map(pk)),when:now.toLocaleString('es',{dateStyle:'long',timeStyle:'short'}),wasDemo,pubs,rules,repl:[],
+ D={s,on:true,at:now,nom:$('nom').value.trim(),pre:$('pre').value.trim(),w,p,nw,used:new Set(w.map(pk)),when:now.toLocaleString('es',{dateStyle:'long',timeStyle:'short',timeZone:TZ}),wasDemo,pubs,rules,repl:[],
   size:p.some(i=>i.z)?p.length+' comentarios; Meta no entregó los nombres, así que cada comentario cuenta por separado':p.length+' oportunidades, '+ppl+' personas'};
  const w0=w.slice(),su=w0.slice(nw),me=D;if(moved)route();draw();await show();record(lead(me)+me.when+': '+nm(w0.slice(0,nw))+(su.length?'. Suplentes: '+nm(su):'')+' ('+me.size+')'+(pubs?'. Publicación: '+pubs:''),me)};
+const TZ='America/Lima',hour=d=>d.toLocaleTimeString('es',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const lead=d=>[d.nom&&'«'+d.nom+'»',d.pre&&'premio: '+d.pre].filter(Boolean).join(', ').replace(/$/,m=>d.nom||d.pre?'. ':'');
 const nm=a=>a.map(i=>pub(i.n)+' ('+NET[i.s]+(i.url?', '+i.url:'')+')').join(', ');
 function show(){
  const {w,nw}=D,win=w.slice(0,nw),su=w.slice(nw),here=D.on&&D.s==net;
  if(here)$('roll').textContent=nw>1?'¡Ya hay ganadores!':w[0].z?'¡Ya hay un comentario ganador!':'¡'+pub(w[0].n)+'!';
- $('roll').classList.toggle('lg',nw>1||$('roll').textContent.length>26);$('wins').classList.toggle('one',nw==1&&!w[0].z);$('stage').classList.toggle('done',here);
+ $('roll').classList.toggle('lg',nw>1||$('roll').textContent.length>26);$('wins').classList.toggle('one',nw==1&&!w[0].z);$('stage').classList.toggle('done',here);$('lvw').textContent='Sorteado el '+D.at.toLocaleDateString('es',{dateStyle:'long',timeZone:TZ})+' a las '+hour(D.at);
  $('wins').replaceChildren(...w.map((i,j)=>{const li=el('li',null,j<nw?'w':'');
   li.append(el('small',j<nw?(nw>1?'Ganador '+(j+1):'Gana'):'Suplente '+(j-nw+1)),el('b',i.z?'Comentario de Facebook':pub(i.n)),el('small',i.z?(i.x?'«'+i.x.slice(0,300)+'»':'Sin texto (puede ser una foto o un sticker)')+(i.t?', '+new Date(i.t).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}):''):NET[i.s]+(i.x?': '+i.x.slice(0,140):'')));
   if(i.z){const a=el('a',i.url?'Ver en Facebook quién lo escribió':i.url===''?'Meta no dio un enlace. Búscalo por su texto en la publicación.':'Buscando el enlace…');if(i.url){a.href=i.url;a.target='_blank';a.rel='noopener'}a.className='nolv';li.append(a)}
@@ -349,13 +354,16 @@ async function swap(j){
  const old=D.w[j];let nu;if(D.w.length>D.nw)nu=D.w.splice(D.nw,1)[0];else nu=pick(D.p.filter(i=>!D.used.has(pk(i))),1)[0];
  if(!nu){$('acta').textContent='No quedan más participantes para reemplazar.';return}
  D.used.add(pk(nu));D.w[j]=nu;D.repl.push('sale '+pub(old.n)+', entra '+pub(nu.n));await show();if(D!=me)return;
- record(lead(D)+new Date().toLocaleString('es',{dateStyle:'long',timeStyle:'short'})+': cambio en el sorteo del '+D.when+'. Sale '+nm([old])+', entra '+nm([nu])+(D.pubs?'. Publicación: '+D.pubs:''),me)}
+ record(lead(D)+new Date().toLocaleString('es',{dateStyle:'long',timeStyle:'short',timeZone:TZ})+': cambio en el sorteo del '+D.when+'. Sale '+nm([old])+', entra '+nm([nu])+(D.pubs?'. Publicación: '+D.pubs:''),me)}
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText(last);e.target.textContent='Copiado'}catch{e.target.textContent='No se pudo copiar'}setTimeout(()=>$('copy').textContent='Copiar resultado',1800)};
 
+/* Hora de Perú, para que coincida con la del resultado aunque el equipo tenga otra zona */
+let tick=0;
+function clock(){const d=new Date(),[a,b]=$('lvc').children;a.textContent=d.toLocaleDateString('es',{dateStyle:'full',timeZone:TZ});b.textContent=hour(d);tick=setTimeout(clock,1000-d%1000)}
 /* Pantalla para transmitir. Se sale con el botón, con Escape o al dejar la pantalla completa */
 $('logo2').src=$('logo').src;
-function live(on){const b=document.body;if(b.classList.contains('live')==on)return;b.classList.toggle('live',on);scrollTo(0,0);
- if(on)b.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+function live(on){const b=document.body;if(b.classList.contains('live')==on)return;b.classList.toggle('live',on);clearTimeout(tick);if(on)clock();scrollTo(0,0);
+ if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  $(on?'go':'lvb').focus({preventScroll:true})}
 $('lvb').onclick=()=>live(true);$('lvx').onclick=()=>live(false);
 addEventListener('keydown',e=>{if(e.key=='Escape')live(false)});
@@ -388,7 +396,7 @@ async function poster(d,names){
  parts.forEach((p,i)=>{const f=fit(c,p,W,1e9,z,18);y=y0;const x=cols==2?(i?800:280):540;c.fillStyle='#fff';c.font=face(z);f.ls.forEach((ls,j)=>{for(const l of ls){y+=z*.9;c.fillText(l,x,y);y+=z*.22}if(j<f.ls.length-1)y+=z*.5});end=Math.max(end,y)});
  y=end;if(names.length>40)put(['y '+(names.length-40)+' más'],30,'#fff');y+=34;
  if(pz)put(pz.ls[0],pz.z,'#ffd166',18);
- c.font='600 32px Figtree, sans-serif';c.fillStyle='#fff';y+=34;c.fillText(d.at.toLocaleDateString('es',{dateStyle:'long'}),540,y);end=y;
+ c.font='600 32px Figtree, sans-serif';c.fillStyle='#fff';y+=34;c.fillText(d.at.toLocaleDateString('es',{dateStyle:'long',timeZone:TZ}),540,y);end=y;
  if(d.wasDemo){c.font='700 34px Figtree, sans-serif';c.fillText('Prueba con nombres de ejemplo',540,1800)}
  return cv};
  paintAt(0);const cv=paintAt(Math.max(40,(1760-end)/2));

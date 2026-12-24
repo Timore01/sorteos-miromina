@@ -9,7 +9,7 @@ Página para sortear entre quienes comentaron una publicación de Instagram o Fa
 3. En «Automático», elige la publicación. También puedes pegar los comentarios o una lista de nombres.
 4. Escribe el nombre y el premio del sorteo, si quieres que aparezcan en el resultado. Pon las reglas: texto obligatorio, menciones, personas excluidas y oportunidades por persona o por comentario.
 5. Elige cuántos ganadores y suplentes quieres, y pulsa «Sortear».
-6. «Pantalla para transmitir» muestra solo el logo, la tómbola y el resultado. «Imagen para publicar» crea una imagen vertical de 1080 x 1920 con el resultado.
+6. «Pantalla para transmitir» muestra solo el logo, la tómbola, el resultado y un reloj con la fecha y la hora de Perú. «Imagen para publicar» crea una imagen vertical de 1080 x 1920 con el resultado.
 
 Los participantes se guardan solo en tu navegador. Los resultados se guardan también en Firestore y se ven en «Conexión e historial».
 
