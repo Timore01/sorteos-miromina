@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "sorteos-molicom",
+    "public": ".",
+    "ignore": ["firebase.json", "firestore.rules", "README.md", "**/.*", "**/node_modules/**", "**/gha-creds-*.json"],
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}

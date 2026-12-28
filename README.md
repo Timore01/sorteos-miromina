@@ -24,9 +24,11 @@ Las dos usan las mismas cuentas de acceso. La lista de participantes, la conexi�
 
 Los participantes se guardan solo en tu navegador. Los resultados se guardan también en Firestore y se ven en «Conexión e historial».
 
-## Publicarla con GitHub Pages
+## Publicación
 
-En una cuenta gratuita, GitHub Pages necesita que el repositorio sea público. En «Settings», «Pages», elige «Deploy from a branch», la rama `main` y la carpeta `/ (root)`.
+Cada cambio en `main` se publica solo en https://sorteos-molicom.web.app (Firebase Hosting, proyecto `sorteo-molinos`) con `.github/workflows/publicar.yml`. GitHub entra a Google con un permiso temporal que solo vale para la rama `main` de este repositorio; no hay claves guardadas.
+
+GitHub Pages también la publica en https://timore01.github.io/sorteos-molicom/.
 
 ## Lectura automática
 
