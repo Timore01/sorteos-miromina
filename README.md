@@ -1,12 +1,21 @@
-# Sorteos Miromina
+# Sorteo Molicom
 
-Página para sortear entre quienes comentaron una publicación de Instagram o Facebook. Es un solo archivo, `index.html`, sin instalación: se abre en el navegador.
+Página de Miromina y Molinos & Cía. para sortear entre quienes comentaron una publicación de Instagram o Facebook. No necesita instalación: se abre en el navegador.
+
+## Dos empresas
+
+Hay una sola entrada: después de iniciar sesión se elige la empresa.
+
+- `index.html`: inicio de sesión, elección de empresa y sorteos de Miromina (`#instagram`, `#facebook`, `#datos`).
+- `molinos/index.html`: sorteos de Molinos & Cía.
+
+Las dos usan las mismas cuentas de acceso. La lista de participantes, la conexión con Meta (`conexion/meta` y `conexion/molinos`) y el historial (`sorteos` y `sorteos_molinos`) van por separado. Son archivos independientes: un arreglo en uno hay que copiarlo al otro.
 
 ## Uso
 
 1. En «Conexión e historial», conecta las cuentas con Meta. Se hace una vez si guardas la conexión.
 2. Abre la página de Instagram o la de Facebook. Cada una tiene su propia lista y sus propias reglas.
-3. En «Automático», elige la publicación. También puedes pegar los comentarios o una lista de nombres.
+3. En «Automático», elige la publicación. También puedes pegar los comentarios o una lista de nombres. Con «Total» escribes un número, por ejemplo 70, y participan los números del 1 al 70.
 4. Escribe el nombre y el premio del sorteo, si quieres que aparezcan en el resultado. Pon las reglas: texto obligatorio, menciones, personas excluidas y oportunidades por persona o por comentario.
 5. Elige cuántos ganadores y suplentes quieres, y pulsa «Sortear».
 6. «Pantalla para transmitir» muestra solo el logo, la tómbola, el resultado y un reloj con la fecha y la hora de Perú. «Imagen para publicar» crea una imagen vertical de 1080 x 1920 con el resultado.
