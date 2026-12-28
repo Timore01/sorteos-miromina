@@ -80,7 +80,7 @@ a{color:var(--brand)}details{margin-top:12px}summary{cursor:pointer;font-weight:
 .live #roll{font-size:clamp(36px,min(8vw,12vh),112px);width:100%}.live #roll.lg{font-size:clamp(24px,4vw,56px)}
 .live #go{width:auto;min-width:min(340px,80vw);font-size:24px;min-height:64px;margin:0}.live #stage.done #go{min-height:48px;font-size:17px;min-width:0}
 .live .done #go,.live #stage.done #go{order:2;background:transparent;color:inherit;border-color:#9db6cc}.live .done #roll{color:#064c86}.live #res small{font-size:17px}
-.live #res{width:min(1100px,100%)}.live #wins{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:0}.live #wins.one li.w{display:none}
+.live #res{width:min(1100px,100%)}.live #wins{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:0}.live #wins.one li.w :is(b,small:first-child){display:none}.live #wins.one li.w.nc{display:none}
 .live #res li{margin:0;flex:1 1 300px;max-width:760px;text-align:center}.live #res li.w b{font-size:clamp(22px,3vw,40px)}
 /* Reloj fijo: se ve siempre, aunque la lista de ganadores obligue a bajar */
 .live #lvc{position:fixed;max-width:calc(100% - 110px);z-index:1;top:12px;left:12px;padding:6px 12px;border-radius:10px;background:#fff;text-align:start;font-size:clamp(14px,1.3vw,18px);font-weight:600;line-height:1.25}
@@ -89,6 +89,7 @@ a{color:var(--brand)}details{margin-top:12px}summary{cursor:pointer;font-weight:
 dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#04192ecc}
 #ibox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}#ipv{display:block;width:100%;height:auto;border-radius:12px}
 @media(max-width:620px){#ibox{grid-template-columns:minmax(0,1fr)}#ipv{max-width:220px;margin:auto}}
+#res .who{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}#res .who input{flex:1 1 180px;width:auto;margin:0;color:var(--ink)}#res .who button{margin:0}
 #hist li{margin:6px 0;overflow-wrap:anywhere}
 /* Entrada común: inicio de sesión y elección de empresa, con los colores de Grupo Molicom: negro, plateado y el azul del globo */
 body.home{color-scheme:dark;--ink:#eef1f4;--card:#14181d;--line:#6c7681;--brand:#74b9f0;--on:#0a0c0f;--soft:#232a32;color:var(--ink);background:radial-gradient(ellipse 900px 620px at 50% 24%,#16466f,#0a0c0f 72%) #0a0c0f;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
@@ -368,14 +369,18 @@ $('go').onclick=async()=>{
  const w0=w.slice(),su=w0.slice(nw),me=D;if(moved)route();draw();await show();record(lead(me)+me.when+': '+nm(w0.slice(0,nw))+(su.length?'. Suplentes: '+nm(su):'')+' ('+me.size+')'+(pubs?'. Publicación: '+pubs:''),me)};
 const TZ='America/Lima',hour=d=>d.toLocaleTimeString('es',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const lead=d=>[d.nom&&'«'+d.nom+'»',d.pre&&'premio: '+d.pre].filter(Boolean).join(', ').replace(/$/,m=>d.nom||d.pre?'. ':'');
-const nm=a=>a.map(i=>pub(i.n)+(tag(i)&&' ('+tag(i)+(i.url?', '+i.url:'')+')')).join(', ');
+/* Nombre visible: el que da la red o, si Meta no lo entrega, el que escribe el equipo tras abrir el comentario */
+const who=i=>i.who||pub(i.n);
+const nm=a=>a.map(i=>who(i)+(tag(i)&&' ('+tag(i)+(i.url?', '+i.url:'')+')')).join(', ');
 function show(){
  const {w,nw}=D,win=w.slice(0,nw),su=w.slice(nw),here=D.on&&D.s==net;
- if(here)$('roll').textContent=nw>1?'¡Ya hay ganadores!':w[0].z?'¡Ya hay un comentario ganador!':'¡'+pub(w[0].n)+'!';
- $('roll').classList.toggle('lg',nw>1||$('roll').textContent.length>26);$('wins').classList.toggle('one',nw==1&&!w[0].z);$('stage').classList.toggle('done',here);$('lvw').textContent='Sorteado el '+D.at.toLocaleDateString('es',{dateStyle:'long',timeZone:TZ})+' a las '+hour(D.at);
- $('wins').replaceChildren(...w.map((i,j)=>{const li=el('li',null,j<nw?'w':'');
-  li.append(el('small',j<nw?(nw>1?'Ganador '+(j+1):'Gana'):'Suplente '+(j-nw+1)),el('b',i.z?'Comentario de Facebook':pub(i.n)),el('small',i.z?(i.x?'«'+i.x.slice(0,300)+'»':'Sin texto (puede ser una foto o un sticker)')+(i.t?', '+new Date(i.t).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}):''):!tag(i)?'':NET[i.s]+(i.x?': '+i.x.slice(0,140):'')));
-  if(i.z){const a=el('a',i.url?'Ver en Facebook quién lo escribió':i.url===''?'Meta no dio un enlace. Búscalo por su texto en la publicación.':'Buscando el enlace…');if(i.url){a.href=i.url;a.target='_blank';a.rel='noopener'}a.className='nolv';li.append(a)}
+ if(here)$('roll').textContent=nw>1?'¡Ya hay ganadores!':w[0].z&&!w[0].who?'¡Ya hay un comentario ganador!':'¡'+who(w[0])+'!';
+ $('roll').classList.toggle('lg',nw>1||$('roll').textContent.length>26);$('wins').classList.toggle('one',nw==1&&(!w[0].z||!!w[0].who));$('stage').classList.toggle('done',here);$('lvw').textContent='Sorteado el '+D.at.toLocaleDateString('es',{dateStyle:'long',timeZone:TZ})+' a las '+hour(D.at);
+ $('wins').replaceChildren(...w.map((i,j)=>{const li=el('li',null,(j<nw?'w':'')+(i.x?'':' nc'));
+  li.append(el('small',j<nw?(nw>1?'Ganador '+(j+1):'Gana'):'Suplente '+(j-nw+1)),el('b',i.z&&!i.who?'Comentario de Facebook':who(i)),el('small',i.z?(i.x?(i.who?'Comentario de Facebook: ':'')+'«'+i.x.slice(0,300)+'»':'Sin texto (puede ser una foto o un sticker)')+(i.t?', '+new Date(i.t).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}):''):!tag(i)?'':i.x?'Comentario de '+NET[i.s]+': «'+i.x.slice(0,300)+(i.x.length>300?'…':'')+'»':NET[i.s]));
+  if(i.z){const a=el('a',i.url?'Ver en Facebook quién lo escribió':i.url===''?'Meta no dio un enlace. Búscalo por su texto en la publicación.':'Buscando el enlace…');if(i.url){a.href=i.url;a.target='_blank';a.rel='noopener'}a.className='nolv';li.append(a);
+   if(!i.who){const f=el('form',null,'nolv who'),q=el('input'),g=el('button','Poner nombre');q.maxLength=80;q.placeholder='Nombre que ves en Facebook';q.setAttribute('aria-label','Nombre de quien escribió el comentario');q.value=i.typed||'';q.oninput=()=>i.typed=q.value;
+    f.onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return q.focus();i.who=t;const me=D;show();record(lead(me)+'Sorteo del '+me.when+': el comentario '+(j<nw?'ganador':'suplente')+(i.x?' «'+i.x.slice(0,120)+'»':'')+' es de '+nm([i]),me)};f.append(q,g);li.append(f)}}
   if(j<nw){const b=el('button',su.length?'No cumple: pasa un suplente':'No cumple: sacar otro');b.onclick=()=>swap(j);const d=el('div',null,'nolv');d.append(b);li.append(d)}
   return li}));
  $('acta').textContent=(D.wasDemo?'Sorteo de prueba con nombres de ejemplo. ':'')+D.when+'. '+D.size+'. Reglas: '+D.rules+'.'+(D.pubs?' Publicación: '+D.pubs+'.':'')+(D.repl.length?' Cambios: '+D.repl.join('; ')+'.':'');
@@ -389,7 +394,7 @@ async function swap(j){
  const me=D;
  const old=D.w[j];let nu;if(D.w.length>D.nw)nu=D.w.splice(D.nw,1)[0];else nu=pick(D.p.filter(i=>!D.used.has(pk(i))),1)[0];
  if(!nu){$('acta').textContent='No quedan más participantes para reemplazar.';return}
- D.used.add(pk(nu));D.w[j]=nu;D.repl.push('sale '+pub(old.n)+', entra '+pub(nu.n));await show();if(D!=me)return;
+ D.used.add(pk(nu));D.w[j]=nu;D.repl.push('sale '+who(old)+', entra '+who(nu));await show();if(D!=me)return;
  record(lead(D)+new Date().toLocaleString('es',{dateStyle:'long',timeStyle:'short',timeZone:TZ})+': cambio en el sorteo del '+D.when+'. Sale '+nm([old])+', entra '+nm([nu])+(D.pubs?'. Publicación: '+D.pubs:''),me)}
 $('copy').onclick=async e=>{try{await navigator.clipboard.writeText(last);e.target.textContent='Copiado'}catch{e.target.textContent='No se pudo copiar'}setTimeout(()=>$('copy').textContent='Copiar resultado',1800)};
 
@@ -439,11 +444,11 @@ async function poster(d,names){
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error()),'image/png'))}
 const quote=i=>i.x?'«'+i.x.slice(0,120)+(i.x.length>120?'…':'')+'»':'Comentario sin texto';
 let shot=null,turn=0,img=null;
-async function preview(){const t=++turn,d=img,typed=$('inm').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),names=typed.length?typed:d.w.slice(0,d.nw).map(i=>i.z?quote(i):pub(i.n));
+async function preview(){const t=++turn,d=img,typed=$('inm').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),names=typed.length?typed:d.w.slice(0,d.nw).map(i=>i.z&&!i.who?quote(i):who(i));
  try{const b=await poster(d,names);if(t!=turn)return;if(shot)URL.revokeObjectURL(shot.u);shot={u:URL.createObjectURL(b),f:new File([b],'sorteo-'+(d.w[0].q?'numeros':d.s=='so'?'lista':NET[d.s].toLowerCase())+'-'+[d.at.getFullYear(),d.at.getMonth()+1,d.at.getDate()].map(n=>String(n).padStart(2,'0')).join('-')+'.png',{type:'image/png'})};$('ipv').src=shot.u;$('ish').hidden=!navigator.canShare?.({files:[shot.f]});$('idl').disabled=false}
  catch{if(t==turn){$('ims').textContent='No se pudo crear la imagen en este navegador.';$('idl').disabled=true}}}
-$('img').onclick=()=>{img={...D,w:D.w.slice()};const z=img.w.slice(0,img.nw).some(i=>i.z);$('il').textContent=img.nw>1?'Nombres que aparecen, uno por línea':'Nombre que aparece';
- $('inm').value=z?'':img.w.slice(0,img.nw).map(i=>pub(i.n)).join('\n');$('iz').textContent=z?'Meta no entregó el nombre. Abre el comentario en Facebook, mira quién lo escribió y escribe el nombre aquí.':'Puedes corregir cómo se ve el nombre. El resultado guardado no cambia.';
+$('img').onclick=()=>{img={...D,w:D.w.slice()};const z=img.w.slice(0,img.nw).some(i=>i.z&&!i.who);$('il').textContent=img.nw>1?'Nombres que aparecen, uno por línea':'Nombre que aparece';
+ $('inm').value=z?'':img.w.slice(0,img.nw).map(who).join('\n');$('iz').textContent=z?'Meta no entregó el nombre. Abre el comentario en Facebook, mira quién lo escribió y escribe el nombre aquí.':'Puedes corregir cómo se ve el nombre. El resultado guardado no cambia.';
  $('ims').textContent='';$('idl').disabled=true;$('ish').hidden=true;$('ipv').removeAttribute('src');$('idlg').showModal();preview()};
 $('inm').oninput=()=>{$('idl').disabled=true;clearTimeout(preview.t);preview.t=setTimeout(preview,250)};
 $('idl').onclick=()=>{const a=el('a');a.href=shot.u;a.download=shot.f.name;a.click();$('ims').textContent='Imagen descargada.'};

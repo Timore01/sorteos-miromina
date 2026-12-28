@@ -1,19 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // El equipo: toda persona con cuenta, menos la cuenta de prueba del revisor de Meta
+    function equipo() {
+      return request.auth != null && request.auth.token.email != 'revisor.meta@sorteos-molicom.web.app';
+    }
     // Claves de las paginas de Facebook e Instagram: solo personas con cuenta
     match /conexion/meta {
-      allow read, write: if request.auth != null;
+      allow read, write: if equipo();
     }
     match /conexion/molinos {
-      allow read, write: if request.auth != null;
+      allow read, write: if equipo();
     }
     // Resultados: se pueden leer y agregar, pero no cambiar ni borrar
     match /sorteos/{id} {
-      allow read, create: if request.auth != null;
+      allow read, create: if equipo();
     }
     match /sorteos_molinos/{id} {
-      allow read, create: if request.auth != null;
+      allow read, create: if equipo();
     }
   }
 }

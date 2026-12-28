@@ -17,7 +17,7 @@ Las dos usan las mismas cuentas de acceso. La lista de participantes, la conexi�
 
 1. En «Conexión e historial», conecta las cuentas con Meta. Se hace una vez si guardas la conexión.
 2. En «Sorteo», elige encima de «Cargar participantes»: «Solo sorteo» (nombres o números, sin red social), Instagram o Facebook. Cada una tiene su propia lista y sus propias reglas.
-3. En «Automático», elige la publicación. También puedes pegar los comentarios o una lista de nombres. Con «Total» escribes un número, por ejemplo 70, y participan los números del 1 al 70.
+3. En «Automático», elige la publicación. También puedes pegar los comentarios o una lista de nombres. Si Facebook no entrega los nombres, abre el comentario ganador con su enlace y escribe el nombre en el resultado. Con «Total» escribes un número, por ejemplo 70, y participan los números del 1 al 70.
 4. Escribe el nombre y el premio del sorteo, si quieres que aparezcan en el resultado. Pon las reglas: texto obligatorio, menciones, personas excluidas y oportunidades por persona o por comentario.
 5. Elige cuántos ganadores y suplentes quieres, y pulsa «Sortear».
 6. «Pantalla para transmitir» muestra solo el logo, la tómbola, el resultado y un reloj con la fecha y la hora de Perú. «Imagen para publicar» crea una imagen vertical de 1080 x 1920 con el resultado.
