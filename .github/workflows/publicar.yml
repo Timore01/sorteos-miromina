@@ -1,0 +1,33 @@
+# Publica la página en https://sorteos-molicom.web.app con cada cambio en main.
+# Usa un permiso temporal de Google (Workload Identity Federation): no hay claves guardadas.
+name: Publicar en Firebase
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: publicar
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: sorteo-molinos
+          workload_identity_provider: projects/865647493625/locations/global/workloadIdentityPools/github/providers/sorteos-molicom
+          service_account: publicar-sorteos@sorteo-molinos.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@16.0.1 deploy --only hosting --project sorteo-molinos --non-interactive
+      - name: Comprobar que la dirección muestra esta versión
+        run: |
+          for f in index.html molinos/index.html; do
+            curl -sSf --retry 5 --retry-all-errors "https://sorteos-molicom.web.app/$f" | cmp - "$f"
+          done
