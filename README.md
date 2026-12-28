@@ -1,4 +1,4 @@
-# Sorteo Molicom
+# Ruleta Molicom
 
 Página de Miromina y Molinos & Cía. para sortear entre quienes comentaron una publicación de Instagram o Facebook. No necesita instalación: se abre en el navegador.
 
