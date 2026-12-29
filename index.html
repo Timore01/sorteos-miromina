@@ -146,11 +146,13 @@ body.home{color-scheme:dark;--ink:#eef1f4;--card:#14181d;--line:#6c7681;--brand:
 </div>
 <section class="card" id="rules"><h2>Datos del sorteo</h2><label>Nombre del sorteo<input id="nom" maxlength="80" placeholder="Sorteo de Navidad"></label><label>Premio<input id="pre" maxlength="120" placeholder="Set de ollas"></label><h2>Reglas</h2>
 <label data-n="ig fb">Oportunidades<select id="mode"><option value="p">Una por persona</option><option value="c">Una por cada comentario</option><option value="x">Personalizado</option></select></label>
-<div id="cus" hidden><p class="note">Cada persona que comenta empieza con 1 oportunidad. Aquí decides quién recibe más. <b>Así ya no todos tienen la misma probabilidad:</b> avisa estas reglas en las bases del sorteo.</p>
-<p class="note" id="cxz" hidden><b>Ahora no se aplica:</b> los comentarios llegaron sin nombre y no se sabe quién escribió cada uno. Cada comentario cuenta con 1 oportunidad.</p>
+<div id="cus" hidden><p class="note">Todos empiezan con 1 oportunidad. Aquí decides quién recibe más. <b>Así ya no todos tienen la misma probabilidad:</b> avisa estas reglas en las bases del sorteo.</p>
+<p class="note" id="cxz" hidden><b>Los comentarios llegaron sin nombre,</b> así que solo se aplica el extra por texto. Cada comentario cuenta por separado: quien comenta varias veces tiene más oportunidades.</p>
+<div class="cx"><label>Si el comentario dice<input id="cxw" maxlength="120" placeholder="Yo quiero ganar"></label><label>Oportunidades extra<input id="cxe" type="number" min="0" max="100" inputmode="numeric"></label><p class="note" id="cxws" role="status"></p></div>
+<details id="cxo"><summary>Otras condiciones</summary>
 <div class="cx"><div class="two"><label>Extra por cada comentario adicional<input id="cxa" type="number" min="0" max="100" inputmode="numeric"></label><label>Máximo de extras por comentar<input id="cxt" type="number" min="0" max="1000" placeholder="Sin máximo" inputmode="numeric"></label></div><p class="note">Se cuenta solo. Valen los comentarios que cumplen las demás reglas.</p></div>
 <div id="cxl"></div><div class="row"><button id="cxn">Agregar otra condición</button></div>
-<p class="note">Meta no informa quién sigue a la cuenta ni quién la publicó en su historia, por eso esas listas se pegan a mano. Solo suman a quien ya participa. Revisa antes las <a href="https://transparency.meta.com/policies/community-standards/spam/" target="_blank" rel="noopener">normas de Meta</a>: limitan ofrecer premios a cambio de seguir o compartir.</p></div>
+<p class="note">Meta no informa quién sigue a la cuenta ni quién la publicó en su historia, por eso esas listas se pegan a mano. Solo suman a quien ya participa. Revisa antes las <a href="https://transparency.meta.com/policies/community-standards/spam/" target="_blank" rel="noopener">normas de Meta</a>: limitan ofrecer premios a cambio de seguir o compartir.</p></details></div>
 <label data-n="ig fb">Debe incluir el texto<input id="kw" placeholder="#sorteo"></label><label data-n="ig">Menciones mínimas<input id="men" type="number" min="0" value="0" inputmode="numeric"></label>
 <label data-n="ig fb">Participar hasta<input id="until" type="datetime-local"></label>
 <label>No participan (separados por comas)<input id="exc" placeholder="@micuenta, Ana"></label>
@@ -192,14 +194,16 @@ let net=NET[st.net]?st.net:'ig',view='';
 const DEF=Object.fromEntries(F.map(i=>[i,$(i).value]));
 const pk=i=>i.s+':'+norm(i.k);
 /* Personalizado: 1 oportunidad por persona más las extra. a: por comentario adicional, t: máximo por comentar, r: condiciones con su lista */
-const cx=()=>st.fs[net].x??={a:1,t:5,r:[{n:'Sigue a la cuenta',e:1,l:''},{n:'Lo publicó en su historia',e:1,l:''}]};
+/* w y e: texto que da oportunidades extra; es lo único que sirve también sin nombres */
+const cx=()=>{const x=st.fs[net].x??={a:0,t:5,r:[{n:'Sigue a la cuenta',e:1,l:''},{n:'Lo publicó en su historia',e:1,l:''}]};if(x.w==null){x.w='';x.e=1;if(!x.r.some(c=>c.l))x.a=0}return x};
+const fold=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
 const int=(v,m)=>Math.min(m,Math.max(0,Math.floor(+v)||0));
 const names=l=>new Set(l.split(/[\n,;]/).map(t=>norm(t.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\/([^/?#]+).*$/i,'$3'))).filter(Boolean));
 const nameless=()=>st.items.some(i=>i.s==net&&i.z);
-const custom=()=>$('mode').value=='x'&&!nameless();
+const custom=()=>$('mode').value=='x';
 const plus=(n,t)=>n+(n==1?' oportunidad':' oportunidades')+(t||'');
-function weigh(p){const o=cx(),R=o.r.filter(c=>c.e>0).map(c=>({...c,set:names(c.l)}));
- for(const i of p){i.m=1;i.why=[];if(i.q)continue;const e=Math.min((i.c-1)*o.a,o.t===''?Infinity:o.t);i.m+=e;
+function weigh(p){const o=cx(),R=nameless()?[]:o.r.filter(c=>c.e>0).map(c=>({...c,set:names(c.l)}));
+ for(const i of p){i.m=1;i.why=[];if(i.q)continue;if(i.hit){i.m+=o.e;i.why.push('escribió «'+o.w+'»')}if(nameless())continue;const e=Math.min((i.c-1)*o.a,o.t===''?Infinity:o.t);i.m+=e;
   for(const c of R)if(c.set.has(norm(i.n))){i.m+=c.e;i.why.push(c.n)}}
  return p}
 const odds=p=>p.reduce((a,i)=>a+(i.m||1),0);
@@ -215,13 +219,13 @@ function hide(s=net){if(D?.s==s)D.on=false;if(s==net){$('res').hidden=true;$('st
 function pool(){
  const kw=$('kw').value.trim().toLowerCase(),men=+$('men').value||0;
  const until=$('until').value?new Date($('until').value).getTime()+59999:null;
- const ex=new Set($('exc').value.split(',').map(norm).filter(Boolean)),gone=new Set(st.gone),seen=new Map(),out=[];
+ const ex=new Set($('exc').value.split(',').map(norm).filter(Boolean)),gone=new Set(st.gone),seen=new Map(),out=[],tw=custom()&&cx().e>0?fold(cx().w):'';
  for(const i of st.items){if(i.s!=net)continue;
   const p=pk(i);if(gone.has(p)||ex.has(norm(i.n))||i.q&&ex.has(i.k))continue;
   if(i.x!=null){if(kw&&!i.x.toLowerCase().includes(kw))continue;
    if(men&&new Set((i.x.match(/@[\p{L}\d_.\-\u2068~]+/gu)||[]).map(m=>m.toLowerCase())).size<men)continue}
   if(until&&i.t&&i.t>until)continue;
-  if($('mode').value!='c'){if(seen.has(p)){seen.get(p).c++;continue}const e={...i,c:1};seen.set(p,e);out.push(e)}else out.push({...i,c:1})}
+  const hit=!!tw&&i.x!=null&&fold(i.x).includes(tw);if($('mode').value!='c'){if(seen.has(p)){const e=seen.get(p);e.c++;if(hit&&!e.hit)Object.assign(e,{hit,x:i.x,u:i.u,t:i.t});continue}const e={...i,c:1,hit};seen.set(p,e);out.push(e)}else out.push({...i,c:1})}
  return custom()?weigh(out):out}
 /* Números del 1 al total: ocupan toda la lista de su red, nunca se mezclan con personas */
 const total=(s=net)=>st.items.filter(i=>i.q&&i.s==s).length;
@@ -237,10 +241,11 @@ function draw(){
  const hs=[...new Map([...past,...st.hist].map(hx).map(h=>[h.t,h])).values()];$('hempty').hidden=!!hs.length;$('hist').replaceChildren(...hs.map(hrow));
  save()}
 /* Panel de «Personalizado»: cxd lo arma al entrar en una red; cxs solo pone al día los avisos, para no quitar el cursor */
-function cxs(p){$('cus').hidden=$('mode').value!='x'||net=='so';if($('cus').hidden)return;$('cxz').hidden=!nameless();
+function cxs(p){$('cus').hidden=$('mode').value!='x'||net=='so';if($('cus').hidden)return;$('cxz').hidden=!nameless();$('cxo').hidden=nameless();
+ const h=p.filter(i=>i.hit).length;$('cxws').textContent=!cx().w.trim()?'Escribe el texto que da la oportunidad extra. No importan las mayúsculas ni las tildes.':(h==1?'1 lo escribió':h.toLocaleString('es')+' lo escribieron')+', de '+p.length.toLocaleString('es')+(nameless()?' comentarios.':' participantes.')+(nameless()?'':' Se suma una sola vez, aunque lo repitan.');
  const have=new Set(p.map(i=>norm(i.n)));[...$('cxl').children].forEach((d,j)=>{const a=[...names(cx().r[j].l)],no=a.filter(n=>!have.has(n));
   d.querySelector('[role=status]').textContent=!a.length?'Lista vacía: nadie recibe este extra.':(a.length-no.length)+' de '+a.length+(a.length-no.length==1?' participa':' participan')+'.'+(no.length?' No están entre los participantes: '+no.slice(0,5).join(', ')+(no.length>5?' y '+(no.length-5)+' más':'')+'.':'')})}
-function cxd(){const o=cx();$('cxa').value=o.a;$('cxt').value=o.t;
+function cxd(){const o=cx();$('cxw').value=o.w;$('cxe').value=o.e;$('cxo').open=o.a>0||o.r.some(c=>c.l.trim());$('cxa').value=o.a;$('cxt').value=o.t;
  $('cxl').replaceChildren(...o.r.map((c,j)=>{const d=el('div',null,'cx'),L=(t,e)=>{const l=el('label',t);l.append(e);return l},
   n=el('input'),e=el('input'),l=el('textarea'),s=el('p',null,'note'),b=el('button','Quitar condición'),w=el('div',null,'row');
   n.value=c.n;n.maxLength=60;n.oninput=()=>{c.n=n.value.trim()||'Condición '+(j+1);chg()};
@@ -249,11 +254,13 @@ function cxd(){const o=cx();$('cxa').value=o.a;$('cxt').value=o.t;
   b.setAttribute('aria-label','Quitar la condición '+c.n);b.onclick=()=>{o.r.splice(j,1);cxd();chg();$('cxn').focus()};w.append(b);
   d.append(L('Condición',n),L('Oportunidades extra',e),L('Quiénes la cumplen, uno por línea',l),s,w);return d}))}
 const chg=()=>{hide();draw()};
+$('cxw').oninput=()=>{cx().w=$('cxw').value;chg()};
+$('cxe').oninput=()=>{cx().e=int($('cxe').value,100);chg()};
 $('cxa').oninput=()=>{cx().a=int($('cxa').value,100);chg()};
 $('cxt').oninput=()=>{cx().t=$('cxt').value===''?'':int($('cxt').value,1000);chg()};
 $('cxn').onclick=()=>{const r=cx().r;r.push({n:'Condición '+(r.length+1),e:1,l:''});cxd();chg();const i=$('cxl').lastChild.querySelector('input');i.focus();i.select()};
 /* Reglas en palabras, para el resultado y el historial */
-const cxt=p=>{const o=cx();return['una oportunidad por persona',o.a>0&&o.t!==0&&'más '+o.a+' por cada comentario adicional'+(o.t===''?'':' (máximo '+o.t+')'),...o.r.filter(c=>c.e>0&&c.l.trim()).map(c=>'más '+c.e+' por «'+c.n+'» (lo cumplen '+p.filter(i=>i.why.includes(c.n)).length+')')].filter(Boolean).join(', ')};
+const cxt=p=>{const o=cx();const z=nameless();return[z?'una oportunidad por comentario':'una oportunidad por persona',o.e>0&&o.w.trim()&&'más '+o.e+' por escribir «'+o.w.trim()+'» (lo cumplen '+p.filter(i=>i.hit).length+')',...z?[]:[o.a>0&&o.t!==0&&'más '+o.a+' por cada comentario adicional'+(o.t===''?'':' (máximo '+o.t+')'),...o.r.filter(c=>c.e>0&&c.l.trim()).map(c=>'más '+c.e+' por «'+c.n+'» (lo cumplen '+p.filter(i=>i.why.includes(c.n)).length+')')]].filter(Boolean).join(', ')};
 const keep=(s=net)=>{prev={s,j:JSON.stringify({items:st.items,gone:st.gone,demo:st.demo})}};
 function add(arr,what,drop,s=net){
  if(!arr.length){say('No encontré participantes en '+what+'.',true,s);return 0}
@@ -401,7 +408,7 @@ $('go').onclick=async()=>{
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<22;i++){$('roll').textContent=pub(p[rnd(p.length)].n);$('roll').classList.toggle('lg',$('roll').textContent.length>26);await new Promise(r=>setTimeout(r,60+i*6))}
  $('roll').setAttribute('aria-live','polite');$('stage').classList.remove('on');$('stage').querySelectorAll('input,button').forEach(b=>b.disabled=false);busy=false;
  D={s,on:true,at:now,nom:$('nom').value.trim(),pre:$('pre').value.trim(),w,p,nw,used:new Set(w.map(pk)),when:now.toLocaleString('es',{dateStyle:'long',timeStyle:'short',timeZone:TZ}),wasDemo,pubs,rules,repl:[],olds:[],
-  size:p[0].q?p.length+(p.length==1?' número':' números')+' del 1 al '+total():p.some(i=>i.z)?p.length+' comentarios; Meta no entregó los nombres, así que cada comentario cuenta por separado':odds(p)+' oportunidades, '+ppl+' personas',odds:cu?odds(p):0};
+  size:p[0].q?p.length+(p.length==1?' número':' números')+' del 1 al '+total():p.some(i=>i.z)?p.length+' comentarios; Meta no entregó los nombres, así que cada comentario cuenta por separado'+(cu?'. Suman '+plus(odds(p)):''):odds(p)+' oportunidades, '+ppl+' personas',odds:cu?odds(p):0};
  const w0=w.slice(),su=w0.slice(nw),me=D;if(moved)route();draw();await show();record(lead(me)+me.when+': '+nm(w0.slice(0,nw))+(su.length?'. Suplentes: '+nm(su):'')+' ('+me.size+')'+(pubs?'. Publicación: '+pubs:'')+(cu?'. Reglas: '+rules:''),me)};
 const TZ='America/Lima',hour=d=>d.toLocaleTimeString('es',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const lead=d=>[d.nom&&'«'+d.nom+'»',d.pre&&'premio: '+d.pre].filter(Boolean).join(', ').replace(/$/,m=>d.nom||d.pre?'. ':'');
