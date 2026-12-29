@@ -69,7 +69,7 @@ a{color:var(--brand)}details{margin-top:12px}summary{cursor:pointer;font-weight:
 #list div{flex:1}#list b,#list small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list small{font-size:13px}
 #list button{border:0;padding:8px 12px}
 #rules h2+h2,#rules label+h2{margin-top:24px}
-#cus{margin-top:12px}.cx{border:1.5px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:12px}.cx textarea{min-height:90px}.cx .row{margin-top:10px}
+#cus{margin-top:12px}.cx{border:1.5px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:12px}.cx textarea{min-height:90px}.cxh{display:block;margin-top:10px;font-size:17px}.cx .row{margin-top:10px}
 #np{margin:-6px 0 8px;font-weight:600;overflow-wrap:anywhere}
 .lv{display:none}
 /* Pantalla para transmitir: solo el logo, la tómbola y el resultado */
@@ -147,10 +147,10 @@ body.home{color-scheme:dark;--ink:#eef1f4;--card:#14181d;--line:#6c7681;--brand:
 <section class="card" id="rules"><h2>Datos del sorteo</h2><label>Nombre del sorteo<input id="nom" maxlength="80" placeholder="Sorteo de Navidad"></label><label>Premio<input id="pre" maxlength="120" placeholder="Set de ollas"></label><h2>Reglas</h2>
 <label data-n="ig fb">Oportunidades<select id="mode"><option value="p">Una por persona</option><option value="c">Una por cada comentario</option><option value="x">Personalizado</option></select></label>
 <div id="cus" hidden><p class="note">Todos empiezan con 1 oportunidad. Aquí decides quién recibe más. <b>Así ya no todos tienen la misma probabilidad:</b> avisa estas reglas en las bases del sorteo.</p>
-<p class="note" id="cxz" hidden><b>Los comentarios llegaron sin nombre,</b> así que solo se aplica el extra por texto. Cada comentario cuenta por separado: quien comenta varias veces tiene más oportunidades.</p>
-<div class="cx"><label>Si el comentario dice<input id="cxw" maxlength="120" placeholder="Yo quiero ganar"></label><label>Oportunidades extra<input id="cxe" type="number" min="0" max="100" inputmode="numeric"></label><p class="note" id="cxws" role="status"></p></div>
+<p class="note" id="cxz" hidden><b>Los comentarios llegaron sin nombre,</b> así que no se puede contar cuántas veces comentó cada persona. No hace falta: cada comentario entra por separado con su propia oportunidad, y quien comenta más veces ya tiene más. El extra por texto sí se aplica.</p>
+<div class="cx"><b class="cxh">Por escribir un texto</b><label>Si el comentario dice<input id="cxw" maxlength="120" placeholder="Yo quiero ganar"></label><label>Oportunidades extra<input id="cxe" type="number" min="0" max="100" inputmode="numeric"></label><p class="note" id="cxws" role="status"></p></div>
+<div class="cx" id="cxc"><b class="cxh">Por cantidad de comentarios</b><label>Extra por cada comentario después del primero<input id="cxa" type="number" min="0" max="100" inputmode="numeric"></label><label>Máximo de extras por persona<input id="cxt" type="number" min="0" max="1000" placeholder="Sin máximo" inputmode="numeric"></label><p class="note" id="cxcs" role="status"></p></div>
 <details id="cxo"><summary>Otras condiciones</summary>
-<div class="cx"><div class="two"><label>Extra por cada comentario adicional<input id="cxa" type="number" min="0" max="100" inputmode="numeric"></label><label>Máximo de extras por comentar<input id="cxt" type="number" min="0" max="1000" placeholder="Sin máximo" inputmode="numeric"></label></div><p class="note">Se cuenta solo. Valen los comentarios que cumplen las demás reglas.</p></div>
 <div id="cxl"></div><div class="row"><button id="cxn">Agregar otra condición</button></div>
 <p class="note">Meta no informa quién sigue a la cuenta ni quién la publicó en su historia, por eso esas listas se pegan a mano. Solo suman a quien ya participa. Revisa antes las <a href="https://transparency.meta.com/policies/community-standards/spam/" target="_blank" rel="noopener">normas de Meta</a>: limitan ofrecer premios a cambio de seguir o compartir.</p></details></div>
 <label data-n="ig fb">Debe incluir el texto<input id="kw" placeholder="#sorteo"></label><label data-n="ig">Menciones mínimas<input id="men" type="number" min="0" value="0" inputmode="numeric"></label>
@@ -195,7 +195,7 @@ const DEF=Object.fromEntries(F.map(i=>[i,$(i).value]));
 const pk=i=>i.s+':'+norm(i.k);
 /* Personalizado: 1 oportunidad por persona más las extra. a: por comentario adicional, t: máximo por comentar, r: condiciones con su lista */
 /* w y e: texto que da oportunidades extra; es lo único que sirve también sin nombres */
-const cx=()=>{const x=st.fs[net].x??={a:0,t:5,r:[{n:'Sigue a la cuenta',e:1,l:''},{n:'Lo publicó en su historia',e:1,l:''}]};if(x.w==null){x.w='';x.e=1;if(!x.r.some(c=>c.l))x.a=0}return x};
+const cx=()=>{const x=st.fs[net].x??={a:0,t:'',r:[{n:'Sigue a la cuenta',e:1,l:''},{n:'Lo publicó en su historia',e:1,l:''}]};if(x.w==null){x.w='';x.e=1;if(!x.r.some(c=>c.l))x.a=0}if(!x.a&&x.t===5)x.t='';return x};
 const fold=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
 const int=(v,m)=>Math.min(m,Math.max(0,Math.floor(+v)||0));
 const names=l=>new Set(l.split(/[\n,;]/).map(t=>norm(t.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\/([^/?#]+).*$/i,'$3'))).filter(Boolean));
@@ -241,11 +241,11 @@ function draw(){
  const hs=[...new Map([...past,...st.hist].map(hx).map(h=>[h.t,h])).values()];$('hempty').hidden=!!hs.length;$('hist').replaceChildren(...hs.map(hrow));
  save()}
 /* Panel de «Personalizado»: cxd lo arma al entrar en una red; cxs solo pone al día los avisos, para no quitar el cursor */
-function cxs(p){$('cus').hidden=$('mode').value!='x'||net=='so';if($('cus').hidden)return;$('cxz').hidden=!nameless();$('cxo').hidden=nameless();
+function cxs(p){$('cus').hidden=$('mode').value!='x'||net=='so';if($('cus').hidden)return;$('cxz').hidden=!nameless();$('cxo').hidden=$('cxc').hidden=nameless();{const o=cx(),e=Math.min(2*o.a,o.t===''?Infinity:o.t),k=p.filter(i=>i.c>1).length;$('cxcs').textContent=(o.a>0?'Quien comenta 3 veces tiene '+plus(1+e)+'.':'Apagado. Con 1, quien comenta 3 veces tiene 3 oportunidades.')+' '+(k==1?'1 persona comentó':k.toLocaleString('es')+' personas comentaron')+' más de una vez. Solo cuentan los comentarios que cumplen las demás reglas.'}
  const h=p.filter(i=>i.hit).length;$('cxws').textContent=!cx().w.trim()?'Escribe el texto que da la oportunidad extra. No importan las mayúsculas ni las tildes.':(h==1?'1 lo escribió':h.toLocaleString('es')+' lo escribieron')+', de '+p.length.toLocaleString('es')+(nameless()?' comentarios.':' participantes.')+(nameless()?'':' Se suma una sola vez, aunque lo repitan.');
  const have=new Set(p.map(i=>norm(i.n)));[...$('cxl').children].forEach((d,j)=>{const a=[...names(cx().r[j].l)],no=a.filter(n=>!have.has(n));
   d.querySelector('[role=status]').textContent=!a.length?'Lista vacía: nadie recibe este extra.':(a.length-no.length)+' de '+a.length+(a.length-no.length==1?' participa':' participan')+'.'+(no.length?' No están entre los participantes: '+no.slice(0,5).join(', ')+(no.length>5?' y '+(no.length-5)+' más':'')+'.':'')})}
-function cxd(){const o=cx();$('cxw').value=o.w;$('cxe').value=o.e;$('cxo').open=o.a>0||o.r.some(c=>c.l.trim());$('cxa').value=o.a;$('cxt').value=o.t;
+function cxd(){const o=cx();$('cxw').value=o.w;$('cxe').value=o.e;$('cxo').open=o.r.some(c=>c.l.trim());$('cxa').value=o.a;$('cxt').value=o.t;
  $('cxl').replaceChildren(...o.r.map((c,j)=>{const d=el('div',null,'cx'),L=(t,e)=>{const l=el('label',t);l.append(e);return l},
   n=el('input'),e=el('input'),l=el('textarea'),s=el('p',null,'note'),b=el('button','Quitar condición'),w=el('div',null,'row');
   n.value=c.n;n.maxLength=60;n.oninput=()=>{c.n=n.value.trim()||'Condición '+(j+1);chg()};
